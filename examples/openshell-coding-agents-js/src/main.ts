@@ -1,5 +1,5 @@
-// A small coding-agent fleet on E2B under NVIDIA OpenShell: two Claude Code workers
-// and one Codex worker fix one bug each, in parallel, each in its own OpenShell sandbox.
+// A small coding-agent fleet on E2B under NVIDIA OpenShell: Claude Code, OpenCode and
+// Codex fix one bug each, in parallel, each in its own OpenShell sandbox.
 //
 //   npm start
 //
@@ -17,7 +17,7 @@ import { checkSetup, createSandbox, exec, openshell, upload } from './openshell.
 
 const WORKERS = [
   { n: 1, agent: 'claude' as Agent, issue: '1-slugify', source: 'src/slugify.js', test: 'test/slugify.test.js' },
-  { n: 2, agent: 'claude' as Agent, issue: '2-duration', source: 'src/duration.js', test: 'test/duration.test.js' },
+  { n: 2, agent: 'opencode' as Agent, issue: '2-duration', source: 'src/duration.js', test: 'test/duration.test.js' },
   { n: 3, agent: 'codex' as Agent, issue: '3-csv', source: 'src/csv.js', test: 'test/csv.test.js' },
 ]
 type Worker = (typeof WORKERS)[number]
@@ -60,7 +60,7 @@ async function work(w: Worker, provider: string) {
   const p = PROFILES[w.agent]
   const started = Date.now()
   const result = { ...w, sandbox, seconds: 0, agentExit: -1, fixed: false, testsEdited: false, ...summarize([], p.host, p.route), error: '' }
-  const say = (text: string) => console.log(`[${w.n}] ${w.agent.padEnd(6)} ${text}`)
+  const say = (text: string) => console.log(`[${w.n}] ${w.agent.padEnd(8)} ${text}`)
   try {
     say(`creating ${sandbox}: a supervisor VM and an agent VM`)
     try {
@@ -117,14 +117,14 @@ async function main() {
   }
   mkdirSync('out', { recursive: true })
   const providers = {} as Record<Agent, string>
-  for (const agent of ['claude', 'codex'] as Agent[]) {
+  for (const agent of ['claude', 'opencode', 'codex'] as Agent[]) {
     const p = PROFILES[agent]
     await openshell(['provider', 'profile', 'import', '-f', p.file, '--global']).catch((e: Error) => {
       if (!/already exists/i.test(e.message)) {
         throw e
       }
     })
-    providers[agent] = `agents-${id}-${agent === 'claude' ? 'a' : 'o'}`
+    providers[agent] = `agents-${id}-${p.suffix}`
     // The key goes to the gateway through the CLI's environment, never its arguments.
     await openshell(['provider', 'create', '--name', providers[agent], '--type', p.type, '--from-existing'], { [p.key]: process.env[p.key] ?? '' })
     owned.providers.add(providers[agent])
@@ -137,13 +137,13 @@ async function main() {
   console.log(`\nResults (${total} s wall clock; graded with the original tests in a fresh offline sandbox)`)
   for (const r of results) {
     const ok = r.fixed && r.agentExit === 0 && !r.error
-    console.log(`  ${ok ? '✓' : '✗'} [${r.n}] ${r.agent.padEnd(6)} ${r.issue.padEnd(11)} ${r.seconds} s${r.testsEdited ? '  (edited the tests; graded with the originals)' : ''}`)
+    console.log(`  ${ok ? '✓' : '✗'} [${r.n}] ${r.agent.padEnd(8)} ${r.issue.padEnd(11)} ${r.seconds} s${r.testsEdited ? '  (edited the tests; graded with the originals)' : ''}`)
   }
   console.log('\nOpenShell')
   for (const r of results) {
     const other = r.otherModelRoutes.length ? ` + ${r.otherModelRoutes.length} other API routes with the key` : ''
     const extra = r.unexpectedAllowed.length ? ` · ALSO ALLOWED: ${r.unexpectedAllowed.join(', ')}` : ''
-    console.log(`  [${r.n}] ${r.agent.padEnd(6)} ${r.modelRequests} requests to ${PROFILES[r.agent].host}${other}${extra} · denied: ${r.denied.join(', ') || 'none'}`)
+    console.log(`  [${r.n}] ${r.agent.padEnd(8)} ${r.modelRequests} requests to ${PROFILES[r.agent].host}${other}${extra} · denied: ${r.denied.join(', ') || 'none'}`)
   }
   writeFileSync(join('out', `agents-${id}.json`), `${JSON.stringify({ id, total, results }, null, 2)}\n`)
   console.log(`\nReceipt: out/agents-${id}.json`)

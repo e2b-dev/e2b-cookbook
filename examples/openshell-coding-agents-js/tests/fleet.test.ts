@@ -44,6 +44,15 @@ test('Codex reads the placeholder through a provider, over plain HTTPS, without 
   assert.match(cmd, /\$\(cat issues\/3-csv\.md\)/)
 })
 
+test('OpenCode runs headless on the Anthropic model, approving its own prompts', () => {
+  const cmd = agentCommand('opencode', '2-duration', 'claude-haiku-4-5')
+  assert.match(cmd, /^opencode run "/)
+  assert.match(cmd, / --model anthropic\/claude-haiku-4-5 /)
+  assert.match(cmd, / --auto$/)
+  assert.match(cmd, /\$\(cat issues\/2-duration\.md\)/)
+  assert.throws(() => agentCommand('opencode', '2-duration', 'haiku $(id)'))
+})
+
 test('rejects shell syntax in the issue name and the model id', () => {
   assert.throws(() => agentCommand('claude', '1-slugify; rm -rf /', 'claude-haiku-4-5'))
   assert.throws(() => agentCommand('claude', '1-slugify', 'haiku $(id)'))

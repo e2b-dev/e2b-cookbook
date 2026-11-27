@@ -51,7 +51,7 @@ The script imports three provider profiles, [fleet-claude-code.yaml](./fleet-cla
 4. sends only its source file back, which is graded with the original test in a fresh offline E2B sandbox;
 5. reads its sandbox's OpenShell log.
 
-A run on 2026-11-27 took 51 s, with `CLAUDE_MODEL=claude-haiku-5-5` for Claude Code and OpenCode (the default is `claude-haiku-4-5`) and Codex on `gpt-5.6-luna`:
+A run on 2026-11-27 took 51 s, with `CLAUDE_MODEL=claude-haiku-5-5` for Claude Code and OpenCode (the default is `claude-haiku-4-5`) and Codex on `gpt-5.6-luna` (set for this run by adding `-m gpt-5.6-luna` to the `codex exec` command in [src/agents.ts](./src/agents.ts); without it, Codex uses its default model):
 
 ```text
 Results (51 s wall clock; graded with the original tests in a fresh offline sandbox)

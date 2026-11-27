@@ -1,6 +1,6 @@
 # Provider profile for OpenCode in the openshell-workload-agents template, with an
 # Anthropic API key. The same as fleet-claude-code.yaml except the id and the binary:
-# only the OpenCode binary at /usr/bin/opencode may use the key.
+# only the OpenCode binary at /usr/bin/opencode (and what it starts) may use the key.
 # Scope: the binary below and the processes it starts may send the key to the whole
 # API host (read-write), not only the inference route. Use a project-scoped key.
 #   openshell provider profile import -f fleet-opencode.yaml --global   (src/main.ts does this)

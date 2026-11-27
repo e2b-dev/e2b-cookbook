@@ -3,7 +3,7 @@
 export type Agent = 'claude' | 'opencode' | 'codex'
 
 // Claude Code and OpenCode use the same Anthropic key through two providers.
-// Each provider lets only its own binary use the key.
+// Each provider lets only its own binary, and the programs it starts, use the key.
 export const PROFILES: Record<Agent, { suffix: string; file: string; type: string; key: string; host: string; route: string }> = {
   claude: { suffix: 'a', file: 'fleet-claude-code.yaml', type: 'fleet-claude-code', key: 'ANTHROPIC_API_KEY', host: 'api.anthropic.com', route: 'POST /v1/messages' },
   opencode: { suffix: 'c', file: 'fleet-opencode.yaml', type: 'fleet-opencode', key: 'ANTHROPIC_API_KEY', host: 'api.anthropic.com', route: 'POST /v1/messages' },

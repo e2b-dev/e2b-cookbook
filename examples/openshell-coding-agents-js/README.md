@@ -43,7 +43,7 @@ cp .env.example .env   # set E2B_API_KEY, ANTHROPIC_API_KEY, OPENAI_API_KEY and 
 npm start
 ```
 
-The script imports three provider profiles, [fleet-claude-code.yaml](./fleet-claude-code.yaml), [fleet-opencode.yaml](./fleet-opencode.yaml) and [fleet-codex.yaml](./fleet-codex.yaml), and creates one provider per agent. Claude Code and OpenCode share the Anthropic key through two providers. Another program in the same VM is denied, including another agent's binary run on its own: in OpenCode's sandbox, `claude` could not reach `api.anthropic.com`. Then each worker:
+The script imports three provider profiles, [fleet-claude-code.yaml](./fleet-claude-code.yaml), [fleet-opencode.yaml](./fleet-opencode.yaml) and [fleet-codex.yaml](./fleet-codex.yaml), and creates one provider per agent. Claude Code and OpenCode use the same Anthropic key through two providers. A program the agent did not start is denied, even another agent's binary: in OpenCode's sandbox, `claude` run by hand could not reach `api.anthropic.com`. Then each worker:
 
 1. creates an OpenShell sandbox with its provider, and uploads [repo/](./repo), a tiny library with three real bugs and failing tests;
 2. checks that its key inside the VM is an `openshell:resolve:…` placeholder;
@@ -51,7 +51,7 @@ The script imports three provider profiles, [fleet-claude-code.yaml](./fleet-cla
 4. sends only its source file back, which is graded with the original test in a fresh offline E2B sandbox;
 5. reads its sandbox's OpenShell log.
 
-A run on 2026-11-27 took 51 s, with `CLAUDE_MODEL=claude-haiku-5-5` and Codex on `gpt-5.6-luna`:
+A run on 2026-11-27 took 51 s, with `CLAUDE_MODEL=claude-haiku-5-5` for Claude Code and OpenCode (the default is `claude-haiku-4-5`) and Codex on `gpt-5.6-luna`:
 
 ```text
 Results (51 s wall clock; graded with the original tests in a fresh offline sandbox)
@@ -69,14 +69,14 @@ What the log shows:
 
 - **Codex tries the internet on its own.** It went for `github.com`, `api.github.com`, `chatgpt.com` and `ab.chatgpt.com`. No rule allows them, so OpenShell denied them and recorded the program.
 - **Claude Code's telemetry and updater are denied** (`http-intake.logs.us5.datadoghq.com`, `downloads.claude.ai`).
-- **OpenCode's model-list refresh is denied** (`models.opencode.ai`), and so is a request to `registry.npmjs.org`. OpenCode falls back to the model list built into its binary and carries on.
-- **The same key, used differently.** Besides `POST /v1/messages`, Claude Code used the Anthropic key on about ten other `api.anthropic.com` routes (settings, metrics, event logging). In our runs (OpenCode 1.19.6), every request OpenCode made there was `POST /v1/messages`. The provider grants the whole host either way, and the receipt lists the routes.
+- **OpenCode's model-list refresh is denied** (`models.opencode.ai`), and so is a request to `registry.npmjs.org`. OpenCode carries on without them.
+- **The key reaches more than inference.** Besides `POST /v1/messages`, Claude Code used the Anthropic key on about ten other `api.anthropic.com` routes (settings, metrics, event logging). In our runs, OpenCode 1.19.6 sent only `POST /v1/messages` there. The provider grants the whole host either way, and the receipt lists the routes.
 
 The receipt (`out/agents-<id>.json`) has, per worker: the agent's exit status, the grade, whether the tests were changed, the requests on the model host, and every denial. `out/` also keeps each agent's output and each sandbox's raw audit log. The script exits with 1 if a worker fails. It deletes the sandboxes and providers it created, also on Ctrl+C.
 
 ## OpenCode under OpenShell
 
-OpenCode needs no setup inside the sandbox. It finds the placeholder in `ANTHROPIC_API_KEY` by itself, and `--auto` approves its own permission prompts, because OpenShell is the sandbox. It runs on `anthropic/<CLAUDE_MODEL>`. Its refresh of the model list is denied, so it uses the list built into the pinned release: a model released after that version is unknown to it.
+OpenCode needs no setup inside the sandbox. It finds the placeholder in `ANTHROPIC_API_KEY` by itself, and `--auto` approves its own permission prompts, because OpenShell is the sandbox. It runs on `anthropic/<CLAUDE_MODEL>`. The model-list refresh is denied, so OpenCode uses the list built into the pinned release, and a model released after that version fails with an unknown-model error.
 
 ## Codex under OpenShell
 

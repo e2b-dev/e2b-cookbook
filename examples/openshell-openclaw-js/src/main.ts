@@ -134,6 +134,17 @@ async function webChat() {
     for i in $(seq 60); do ss -ltn | grep -q ':${WEB_PORT} ' && exit 0; sleep 1; done; tail -20 /tmp/openclaw-gateway.log; exit 1`)
   const tunnel = forward(sandbox, WEB_PORT)
   owned.tunnel = tunnel
+  // Wait until the forward answers; if the local port is taken, it exits instead.
+  let up = false
+  for (let i = 0; i < 30 && !up && tunnel.exitCode === null; i++) {
+    up = await fetch(`http://127.0.0.1:${WEB_PORT}/`).then((r) => r.ok, () => false)
+    if (!up) {
+      await new Promise((r) => setTimeout(r, 500))
+    }
+  }
+  if (!up) {
+    throw new Error(`The web chat did not come up on 127.0.0.1:${WEB_PORT}; is the port already in use?`)
+  }
   console.log(`OpenClaw web chat: http://127.0.0.1:${WEB_PORT}/#token=${token}`)
   console.log('Type "allow <host>" to let OpenClaw read a host, "audit" for the log, or "quit".')
   const input = createInterface({ input: process.stdin, output: process.stdout })
@@ -142,6 +153,13 @@ async function webChat() {
     stopping = true
     process.exitCode = 130
     void cleanup().finally(() => process.exit())
+  })
+  // Ctrl+D (end of input) quits like "quit".
+  input.on('close', () => {
+    if (!stopping) {
+      stopping = true
+      void cleanup().finally(() => process.exit())
+    }
   })
   try {
     for (;;) {

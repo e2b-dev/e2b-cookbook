@@ -71,3 +71,9 @@ test('refuses anything but a host name', () => {
   assert.throws(() => withReadOnlyHost(BASE, 'evil.example\n  other: x', NODE))
   assert.throws(() => withReadOnlyHost(BASE, 'https://news.ycombinator.com/', NODE))
 })
+
+test('only POST /v1/messages counts as a model call', () => {
+  // Constructed from the HTTP record shape above.
+  const line = '[1795702071.000] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST https://api.anthropic.com/v1/messages/count_tokens [policy:_provider_anthropic engine:l7]'
+  assert.deepEqual(summarize(parseAudit(line)), { modelCalls: 0, allowed: ['POST https://api.anthropic.com/v1/messages/count_tokens'], denied: [] })
+})

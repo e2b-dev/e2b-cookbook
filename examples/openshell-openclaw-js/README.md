@@ -4,7 +4,7 @@ A personal agent like [OpenClaw](https://openclaw.ai) reads the web, runs shell 
 
 - **The key stays outside.** OpenShell keeps the Anthropic key on its gateway. Inside the sandbox, `ANTHROPIC_API_KEY` is a placeholder. The supervisor adds the real key only to requests to `api.anthropic.com` from OpenClaw's own Node binary or a program it starts.
 - **Nothing is reachable until you allow it.** You grant a host read-only (GET) for OpenClaw and the programs it starts, while the agent runs.
-- **Every decision is recorded.** The sandbox's OpenShell log names the program, the host and, for HTTP, the method and URL. The agent's own account of a failure is often wrong; the log is not.
+- **Decisions are recorded.** The sandbox's OpenShell log records what it observes: connection records name the program and the host, HTTP records the method and URL. The agent's own account of a failure is often wrong; the log is not.
 
 https://github.com/user-attachments/assets/0db9eb8e-4031-4b84-9c45-ae4039732843
 
@@ -33,7 +33,7 @@ npm run template:workload:openclaw
 RESTART=1 OPENSHELL_WORKLOAD_TEMPLATE=openshell-workload-openclaw npm run connect
 ```
 
-`RESTART=1` restarts the gateway's driver with this worker template. Without it, `npm run connect` reuses a driver that may run another template, such as the one from the coding-agents example. When you're done, stop the tunnel and run `npm run demo:down` there to delete the control VM.
+`RESTART=1` restarts the gateway's driver with this worker template, which removes the sandboxes it is running, so use a gateway whose running work you can discard. Without it, `npm run connect` reuses a driver that may run another template, such as the one from the coding-agents example. When you're done, stop the tunnel and run `npm run demo:down` there to delete the control VM.
 
 The worker template installs OpenClaw into `/usr/lib/openclaw` and sets a system config, `/etc/openclaw/openclaw.json`. That config lets OpenClaw's web tools reach the addresses OpenShell's DNS returns (198.18.0.0/15). Without it, OpenClaw's own SSRF guard refuses every allowed host.
 

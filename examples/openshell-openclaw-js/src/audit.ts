@@ -38,7 +38,7 @@ export const hostOf = (d: Decision) => (d.kind === 'http' ? new URL(d.target).ho
 // Model calls go through the provider: the supervisor adds the key on the way out.
 // Only an allowed request to exactly api.anthropic.com is a model call with the key added.
 // A denied one stays in `denied`, so a template/profile mismatch is visible.
-export const isModelCall = (d: Decision) => d.allowed && hostOf(d) === 'api.anthropic.com'
+export const isModelCall = (d: Decision) => d.allowed && d.kind === 'http' && d.who === 'POST' && d.target.split('?')[0] === 'https://api.anthropic.com/v1/messages'
 
 export function summarize(decisions: Decision[]) {
   const visible = decisions.filter((d) => !isModelCall(d))

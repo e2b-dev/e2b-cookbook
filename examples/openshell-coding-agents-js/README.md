@@ -87,7 +87,7 @@ Your numbers will differ, since they depend on the models and the agents' choice
 - **The same key can be used differently.** Claude Code and OpenCode share one Anthropic key, through two providers. Claude Code also used it on about ten `api.anthropic.com` routes besides `POST /v1/messages` (settings, metrics, event logging). OpenCode sent only `POST /v1/messages`. The receipt lists every route.
 - **Another agent's binary gets nothing.** In OpenCode's sandbox, a `claude` started by hand cannot reach `api.anthropic.com`, because the key is granted to OpenCode's binary only.
 
-Each run writes a receipt, `out/agents-<id>.json`, with the exit status, the grade, whether the tests were changed, the requests on the model host and every denial for each worker. `out/` also keeps each agent's output and the raw audit log of each sandbox.
+Each run writes a receipt, `out/agents-<id>.json`, with the exit status, the grade, whether the tests were changed, the requests on the model host and the distinct denials observed for each worker. `out/` also keeps each agent's output and the raw audit log of each sandbox.
 
 ## Agent notes
 

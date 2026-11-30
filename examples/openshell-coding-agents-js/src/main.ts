@@ -217,7 +217,7 @@ function cleanup() {
   })()
   return cleaning
 }
-for (const signal of ['SIGINT', 'SIGTERM'] as const) {
+for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP'] as const) {
   process.once(signal, () => {
     stopping = true
     process.exitCode = 130

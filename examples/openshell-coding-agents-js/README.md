@@ -3,8 +3,8 @@
 Run three coding agents side by side, one bug each, and keep control of what they can reach. Each agent runs in its own [NVIDIA OpenShell](https://github.com/NVIDIA/OpenShell) sandbox on E2B, started through the [openshell-e2b](https://github.com/e2b-dev/openshell-e2b) compute driver.
 
 - **Keys stay outside the sandbox.** The agent sees a placeholder. OpenShell adds the real key to requests for that agent's API host, and only when the request comes from that agent's binary or a program it started.
-- **Everything else is blocked and logged.** Telemetry, update checks and any other request the agent makes are denied, and the log names the program that made them.
-- **Results are graded outside the sandbox.** Only the fixed source file comes back. The original test runs against it in a fresh E2B sandbox with no internet and no keys.
+- **Everything else is blocked and logged.** Telemetry, update checks and any other request the agent makes are denied. The log records the denials it observes, with the program on connection records.
+- **Results are graded outside the sandbox.** Only the fixed source file is graded; the test folder is also read, bounded, to detect edits. The original test runs against that file in a fresh E2B sandbox with no internet and no keys.
 
 https://github.com/user-attachments/assets/9cc1a2f2-602b-4ff6-8e18-773345e99303
 
@@ -40,7 +40,7 @@ npm run template:workload:agents
 RESTART=1 OPENSHELL_WORKLOAD_TEMPLATE=openshell-workload-agents npm run connect
 ```
 
-`RESTART=1` restarts the gateway's driver with this worker template. Without it, `npm run connect` reuses a driver that may run another template, such as the one from the OpenClaw example. When you're done, stop the tunnel and run `npm run demo:down` there to delete the control VM.
+`RESTART=1` restarts the gateway's driver with this worker template, which removes the sandboxes it is running, so use a gateway whose running work you can discard. Without it, `npm run connect` reuses a driver that may run another template, such as the one from the OpenClaw example. When you're done, stop the tunnel and run `npm run demo:down` there to delete the control VM.
 
 The worker template is E2B's `claude` template plus the OpenShell worker layers, the Codex CLI and OpenCode. Codex and OpenCode are pinned to a release.
 
@@ -61,7 +61,7 @@ The script imports three provider profiles ([Claude Code](./fleet-claude-code.ya
 1. creates an OpenShell sandbox with its provider and uploads [repo/](./repo), a small library with three bugs and failing tests;
 2. checks that its key inside the VM is an `openshell:resolve:…` placeholder;
 3. runs its agent headless on one issue with `claude -p`, `opencode run` or `codex exec`;
-4. sends back only its source file, which is graded with the original test in a fresh offline E2B sandbox;
+4. sends back its source file, which is graded with the original test in a fresh offline E2B sandbox, and its test folder, which is compared with the original;
 5. reads its sandbox's OpenShell log.
 
 When the run ends, the script deletes the sandboxes, graders and providers it created, also on Ctrl+C or SIGTERM: a resource belongs to the run from the moment its create starts, and nothing new starts once cleanup has begun. It exits with 1 if any worker fails.

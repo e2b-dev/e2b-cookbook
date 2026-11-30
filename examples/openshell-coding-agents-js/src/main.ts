@@ -107,7 +107,8 @@ async function work(w: Worker, provider: string) {
 
     // Only data comes back, and only the one file: regular, not a symlink, bounded.
     const source = await exec(sandbox, `f=${repo}/${w.source}; [ -f "$f" ] && [ ! -L "$f" ] && [ $(stat -c %s "$f") -le ${MAX_SOURCE_BYTES} ] && cat "$f"`)
-    const tests = await exec(sandbox, `cd ${repo}/test && for f in $(ls -A | sort); do printf '== %s\\n' "$f"; head -c 65536 "$f"; printf '\\n'; done`)
+    // The test folder is read only to detect edits, and bounded in total.
+    const tests = await exec(sandbox, `cd ${repo}/test && for f in $(ls -A | sort); do printf '== %s\\n' "$f"; head -c 65536 "$f"; printf '\\n'; done | head -c 262144`)
     result.testsEdited = tests.trimEnd() !== fixtureTests.trimEnd()
     result.fixed = source !== readFileSync(join(REPO_DIR, w.source), 'utf8') && await grade(w, source)
 

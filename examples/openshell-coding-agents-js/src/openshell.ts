@@ -7,7 +7,10 @@ import { join, resolve } from 'node:path'
 
 const dir = resolve(process.env.OPENSHELL_E2B_DIR ?? '../../../openshell-e2b')
 const bin = join(dir, '.bin/openshell')
-const env = { ...process.env, XDG_CONFIG_HOME: join(dir, '.openshell-separated'), OPENSHELL_COLOR: 'never' }
+// Talk to that checkout's gateway only: drop overrides that would point the CLI, and the
+// keys in provider create, at another gateway.
+const { OPENSHELL_GATEWAY: _gateway, OPENSHELL_GATEWAY_ENDPOINT: _endpoint, ...inherited } = process.env
+const env = { ...inherited, XDG_CONFIG_HOME: join(dir, '.openshell-separated'), OPENSHELL_COLOR: 'never' }
 
 export function checkSetup() {
   if (!existsSync(bin)) {

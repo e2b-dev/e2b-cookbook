@@ -4,8 +4,8 @@
   "type": "module",
   "description": "Claude Code, OpenCode and Codex workers under NVIDIA OpenShell on E2B: injected keys, nothing else reachable, offline grading.",
   "scripts": {
-    "start": "node --env-file=.env --experimental-transform-types src/main.ts",
-    "test": "node --experimental-transform-types --test tests/*.test.ts",
+    "start": "node --env-file=.env src/main.ts",
+    "test": "node --test tests/*.test.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

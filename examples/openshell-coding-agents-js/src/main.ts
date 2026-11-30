@@ -147,7 +147,15 @@ async function main() {
     checkStop()
     owned.providers.add(providers[agent])
     // The key goes to the gateway through the CLI's environment, never its arguments.
-    await owning(openshell(['provider', 'create', '--name', providers[agent], '--type', p.type, '--from-existing'], { [p.key]: process.env[p.key] ?? '' }))
+    try {
+      await owning(openshell(['provider', 'create', '--name', providers[agent], '--type', p.type, '--from-existing'], { [p.key]: process.env[p.key] ?? '' }))
+    } catch (error) {
+      // A name conflict means the provider is another run's: don't delete it.
+      if (/already exists/i.test((error as Error).message)) {
+        owned.providers.delete(providers[agent])
+      }
+      throw error
+    }
   }
 
   const started = Date.now()

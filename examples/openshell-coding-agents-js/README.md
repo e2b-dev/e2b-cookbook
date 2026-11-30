@@ -33,12 +33,14 @@ Use project-scoped keys with a spend limit. See [Limits](#limits).
 
 ## 1. Start a gateway
 
-In a checkout of [openshell-e2b](https://github.com/e2b-dev/openshell-e2b), follow its README to build the templates into your E2B team. Then build the coding-agent worker template and keep the gateway tunnel open:
+In a checkout of [openshell-e2b](https://github.com/e2b-dev/openshell-e2b), follow its README to build the templates into your E2B team. Until e2b-dev/openshell-e2b#13 is merged, the coding-agent template is on its branch: `git switch feat/coding-agent-fleet`. Then build the coding-agent worker template and keep the gateway tunnel open:
 
 ```bash
 npm run template:workload:agents
-OPENSHELL_WORKLOAD_TEMPLATE=openshell-workload-agents npm run connect
+RESTART=1 OPENSHELL_WORKLOAD_TEMPLATE=openshell-workload-agents npm run connect
 ```
+
+`RESTART=1` restarts the gateway's driver with this worker template. Without it, `npm run connect` reuses a driver that may run another template, such as the one from the OpenClaw example. When you're done, stop the tunnel and run `npm run demo:down` there to delete the control VM.
 
 The worker template is E2B's `claude` template plus the OpenShell worker layers, the Codex CLI and OpenCode. Codex and OpenCode are pinned to a release.
 

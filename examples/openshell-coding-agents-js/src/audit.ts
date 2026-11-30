@@ -27,8 +27,9 @@ export function summarize(decisions: Decision[], host: string, route: string) {
   const onModelHost = decisions.filter((d) => d.allowed && d.kind === 'http' && hostOf(d) === host)
   const routeOf = (d: Decision) => `${d.who} ${new URL(d.target).pathname}`
   return {
-    modelRequests: onModelHost.filter((d) => routeOf(d).startsWith(route)).length,
-    otherModelRoutes: [...new Set(onModelHost.filter((d) => !routeOf(d).startsWith(route)).map(routeOf))],
+    // Exact route: POST /v1/messages/count_tokens is not inference.
+    modelRequests: onModelHost.filter((d) => routeOf(d) === route).length,
+    otherModelRoutes: [...new Set(onModelHost.filter((d) => routeOf(d) !== route).map(routeOf))],
     // Connections the provider allows show up as NET:OPEN ALLOWED to the model host; anything else is unexpected.
     unexpectedAllowed: [...new Set(decisions.filter((d) => d.allowed && hostOf(d) !== host).map((d) => `${d.who} ${d.target}`))],
     denied: [...new Set(decisions.filter((d) => !d.allowed).map((d) => `${d.who} ${hostOf(d)}`))],

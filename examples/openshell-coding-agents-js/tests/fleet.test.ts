@@ -69,3 +69,11 @@ test('rejects shell syntax in the issue name and the model id', () => {
   assert.throws(() => agentCommand('claude', '1-slugify', 'haiku $(id)'))
   assert.match(agentCommand('claude', '1-slugify', 'claude-haiku-4-5'), /^claude -p .* --model claude-haiku-4-5 /s)
 })
+
+test('count_tokens on the model host is not counted as inference', () => {
+  // Constructed from the HTTP record shape above.
+  const line = '[1795785198.000] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST https://api.anthropic.com/v1/messages/count_tokens [policy:_provider_agents_50630c_a engine:l7]'
+  const s = summarize(parseAudit(line), 'api.anthropic.com', 'POST /v1/messages')
+  assert.equal(s.modelRequests, 0)
+  assert.deepEqual(s.otherModelRoutes, ['POST /v1/messages/count_tokens'])
+})

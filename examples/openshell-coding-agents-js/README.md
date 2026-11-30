@@ -6,7 +6,7 @@ Run three coding agents side by side, one bug each, and keep control of what the
 - **Everything else is blocked and logged.** Telemetry, update checks and any other request the agent makes are denied, and the log names the program that made them.
 - **Results are graded outside the sandbox.** Only the fixed source file comes back. The original test runs against it in a fresh E2B sandbox with no internet and no keys.
 
-https://github.com/user-attachments/assets/b5acbb8b-c4c8-4635-bd40-0a2536d5e405
+https://github.com/user-attachments/assets/9cc1a2f2-602b-4ff6-8e18-773345e99303
 
 ## How it fits together
 

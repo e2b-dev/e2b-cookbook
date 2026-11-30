@@ -1,7 +1,8 @@
 # Provider profile for OpenClaw in the openshell-workload-openclaw template.
 # Based on OpenShell's providers/anthropic.yaml (Apache-2.0); only the id and
 # the binaries changed: OpenClaw calls the Anthropic API from its bundled
-# Node, so that one binary may use the key, and nothing else in the sandbox.
+# Node, so that binary may use the key, and so may any program it starts (rules
+# match a process and its ancestors) or any script run with that same Node.
 #   openshell provider profile import -f openclaw-anthropic.yaml --global   (src/main.ts does this)
 id: openclaw-anthropic
 display_name: Anthropic for OpenClaw

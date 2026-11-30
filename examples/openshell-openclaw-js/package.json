@@ -4,8 +4,8 @@
   "type": "module",
   "description": "A personal agent (OpenClaw) in an NVIDIA OpenShell sandbox on E2B: injected key, live read-only grants, a denial record.",
   "scripts": {
-    "start": "node --env-file=.env --experimental-transform-types src/main.ts",
-    "test": "node --experimental-transform-types --test tests/*.test.ts",
+    "start": "node --env-file=.env src/main.ts",
+    "test": "node --test tests/*.test.ts",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {

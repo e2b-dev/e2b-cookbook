@@ -26,12 +26,14 @@ Each OpenShell sandbox uses two E2B microVMs. The agent VM has no outbound netwo
 
 Requires Node 22.18 or later, an [E2B API key](https://e2b.dev/dashboard) and an [Anthropic API key](https://console.anthropic.com).
 
-In a checkout of [openshell-e2b](https://github.com/e2b-dev/openshell-e2b) (OpenShell v0.1.9, with the OpenClaw template from e2b-dev/openshell-e2b#12), follow its README to build its templates into your E2B team, plus the OpenClaw worker template. Then keep the gateway tunnel open with that worker:
+In a checkout of [openshell-e2b](https://github.com/e2b-dev/openshell-e2b) (OpenShell v0.1.9), follow its README to build its templates into your E2B team, plus the OpenClaw worker template. Until e2b-dev/openshell-e2b#12 is merged, that template is on its branch: `git switch feat/openclaw-personal-agent`. Then keep the gateway tunnel open with that worker:
 
 ```bash
 npm run template:workload:openclaw
-OPENSHELL_WORKLOAD_TEMPLATE=openshell-workload-openclaw npm run connect
+RESTART=1 OPENSHELL_WORKLOAD_TEMPLATE=openshell-workload-openclaw npm run connect
 ```
+
+`RESTART=1` restarts the gateway's driver with this worker template. Without it, `npm run connect` reuses a driver that may run another template, such as the one from the coding-agents example. When you're done, stop the tunnel and run `npm run demo:down` there to delete the control VM.
 
 The worker template installs OpenClaw into `/usr/lib/openclaw` and sets a system config, `/etc/openclaw/openclaw.json`. That config lets OpenClaw's web tools reach the addresses OpenShell's DNS returns (198.18.0.0/15). Without it, OpenClaw's own SSRF guard refuses every allowed host.
 
@@ -102,7 +104,7 @@ OpenShell matches a binary rule against the process and its ancestors. A program
 npm start -- --web
 ```
 
-This starts OpenClaw's own web chat (the Control UI of `openclaw gateway`) on loopback inside the agent VM, and `openshell forward service` carries it to `http://127.0.0.1:18789` on your machine over the gateway channel. The agent VM gets no public port. The script prints the URL with a one-time token. In the same terminal, type `allow <host>` to grant a host read-only, `audit` to see what was allowed and denied, and `quit` to delete the sandbox.
+This starts OpenClaw's own web chat (the Control UI of `openclaw gateway`) on loopback inside the agent VM, and `openshell forward service` carries it to `http://127.0.0.1:18789` on your machine over the gateway channel. The agent VM gets no public port. The script prints the URL with a session token, valid until the sandbox is deleted. In the same terminal, type `allow <host>` to grant a host read-only, `audit` to see what was allowed and denied, and `quit` to delete the sandbox.
 
 ## Limits
 

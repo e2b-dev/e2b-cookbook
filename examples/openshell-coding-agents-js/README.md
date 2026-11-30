@@ -40,7 +40,7 @@ npm run template:workload:agents
 OPENSHELL_WORKLOAD_TEMPLATE=openshell-workload-agents npm run connect
 ```
 
-The worker template is E2B's `claude` template plus the OpenShell worker layers, the Codex CLI and OpenCode. Codex and OpenCode are pinned to a release and verified against its SHA-256.
+The worker template is E2B's `claude` template plus the OpenShell worker layers, the Codex CLI and OpenCode. Codex and OpenCode are pinned to a release.
 
 The driver starts one worker template per gateway, which is why a single template carries all three agents.
 

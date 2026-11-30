@@ -132,6 +132,10 @@ async function webChat() {
   await exec(sandbox, `cd /sandbox && OPENCLAW_STATE_DIR=/sandbox/.openclaw nohup setsid openclaw gateway --allow-unconfigured \
     --bind loopback --port ${WEB_PORT} --auth token --token ${token} >/tmp/openclaw-gateway.log 2>&1 </dev/null &
     for i in $(seq 60); do ss -ltn | grep -q ':${WEB_PORT} ' && exit 0; sleep 1; done; tail -20 /tmp/openclaw-gateway.log; exit 1`)
+  // Something else already answering on the port would get the session URL instead.
+  if (await fetch(`http://127.0.0.1:${WEB_PORT}/`).then(() => true, () => false)) {
+    throw new Error(`127.0.0.1:${WEB_PORT} is already in use; stop that server first`)
+  }
   const tunnel = forward(sandbox, WEB_PORT)
   owned.tunnel = tunnel
   // Wait until the forward answers; if the local port is taken, it exits instead.
@@ -142,7 +146,7 @@ async function webChat() {
       await new Promise((r) => setTimeout(r, 500))
     }
   }
-  if (!up) {
+  if (!up || tunnel.exitCode !== null) {
     throw new Error(`The web chat did not come up on 127.0.0.1:${WEB_PORT}; is the port already in use?`)
   }
   console.log(`OpenClaw web chat: http://127.0.0.1:${WEB_PORT}/#token=${token}`)
@@ -226,7 +230,7 @@ function cleanup(): Promise<void> {
   })()
   return cleaning
 }
-for (const signal of ['SIGINT', 'SIGTERM'] as const) {
+for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP'] as const) {
   process.once(signal, () => {
     stopping = true
     process.exitCode = 130

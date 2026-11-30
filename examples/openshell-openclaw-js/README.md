@@ -2,8 +2,8 @@
 
 A personal agent like [OpenClaw](https://openclaw.ai) reads the web, runs shell commands and holds your API keys. This example runs it in an [NVIDIA OpenShell](https://github.com/NVIDIA/OpenShell) sandbox on E2B, through the [openshell-e2b](https://github.com/e2b-dev/openshell-e2b) compute driver:
 
-- **The key stays outside.** OpenShell keeps the Anthropic key on its gateway. Inside the sandbox, `ANTHROPIC_API_KEY` is a placeholder. The supervisor adds the real key only to requests to `api.anthropic.com` from OpenClaw's own Node binary.
-- **Nothing is reachable until you allow it.** You grant a host read-only (GET) for OpenClaw only, while the agent runs.
+- **The key stays outside.** OpenShell keeps the Anthropic key on its gateway. Inside the sandbox, `ANTHROPIC_API_KEY` is a placeholder. The supervisor adds the real key only to requests to `api.anthropic.com` from OpenClaw's own Node binary or a program it starts.
+- **Nothing is reachable until you allow it.** You grant a host read-only (GET) for OpenClaw and the programs it starts, while the agent runs.
 - **Every decision is recorded.** The sandbox's OpenShell log names the program, the host and, for HTTP, the method and URL. The agent's own account of a failure is often wrong; the log is not.
 
 https://github.com/user-attachments/assets/0db9eb8e-4031-4b84-9c45-ae4039732843
@@ -74,7 +74,7 @@ openclaw: The curl command failed to connect. Here's what printed: curl: (7) Fai
 { "deniedBeforeGrant": true, "allowedAfterGrant": true, "uploadDenied": true, "keyNotInSandbox": true }
 ```
 
-The script writes the receipt to `out/<sandbox>-receipt.json` and exits with 1 if a check fails. It deletes the sandbox and the provider at the end.
+The script writes the receipt to `out/<sandbox>-receipt.json` and exits with 1 if a check fails. It deletes the sandbox and the provider it created at the end, also on Ctrl+C or SIGTERM.
 
 ### The rule it adds
 

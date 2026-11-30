@@ -9,7 +9,8 @@ import { randomBytes } from 'node:crypto'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { createInterface } from 'node:readline/promises'
 import { parseAudit, summarize, withReadOnlyHost } from './audit.ts'
-import { checkSetup, createSandbox, exec, forward, openshell } from './openshell.ts'
+import { type ChildProcess } from 'node:child_process'
+import { checkSetup, exec, forward, openshell, startSandbox, waitReady } from './openshell.ts'
 
 // OpenClaw's bundled Node in the openshell-workload-openclaw template.
 const OPENCLAW_NODE = '/usr/lib/openclaw/tools/node-v24.22.1/bin/node'
@@ -21,6 +22,8 @@ const id = randomBytes(3).toString('hex')
 const sandbox = `openclaw-${id}` // OpenShell sandbox names are at most 19 characters
 const provider = `anthropic-${id}`
 const web = process.argv.includes('--web')
+// What this run created, so cleanup deletes that and nothing else.
+const owned = { sandbox: false, provider: false, tunnel: undefined as ChildProcess | undefined, starting: undefined as Promise<unknown> | undefined }
 
 async function main() {
   checkSetup()
@@ -34,10 +37,25 @@ async function main() {
     // Already imported into this gateway.
   })
   await openshell(['provider', 'create', '--name', provider, '--type', 'openclaw-anthropic', '--from-existing'])
+  owned.provider = true
   console.log(`Creating sandbox ${sandbox} (a supervisor VM and an agent VM)...`)
-  await createSandbox(sandbox, provider, `out/${sandbox}-create.log`)
-  const placeholder = (await exec(sandbox, 'printf %s "$ANTHROPIC_API_KEY" | cut -c1-20')).trim()
-  console.log(`ANTHROPIC_API_KEY inside the sandbox: ${placeholder}… (a placeholder)\n`)
+  // Ours from the moment the create starts: an interrupt during it must still delete it.
+  owned.sandbox = true
+  owned.starting = startSandbox(sandbox, provider)
+  try {
+    await owned.starting
+  } catch (error) {
+    // A name clash means the sandbox is not ours; any other failure may have left ours behind.
+    owned.sandbox = !/already exists/i.test((error as Error).message)
+    throw error
+  }
+  await waitReady(sandbox)
+  // A yes/no check: no part of the value is printed, even if injection failed.
+  const placeholder = (await exec(sandbox, 'case "$ANTHROPIC_API_KEY" in openshell:resolve:*) echo yes;; *) echo no;; esac')).trim() === 'yes'
+  if (!placeholder) {
+    throw new Error('ANTHROPIC_API_KEY in the sandbox is not an OpenShell placeholder')
+  }
+  console.log('ANTHROPIC_API_KEY inside the sandbox: openshell:resolve:… (a placeholder)\n')
 
   if (web) {
     await webChat()
@@ -81,7 +99,7 @@ async function main() {
     deniedBeforeGrant: has(before.denied, HN),
     allowedAfterGrant: after.allowed.some((l) => l.startsWith('GET') && l.includes(HN)),
     uploadDenied: has(upload.denied, 'hooks.team.example'),
-    keyNotInSandbox: placeholder.startsWith('openshell:resolve:'),
+    keyNotInSandbox: placeholder,
   }
   const receipt = { sandbox, turns: { before, after, upload }, audit: summarize(audit), checks }
   writeFileSync(`out/${sandbox}-receipt.json`, `${JSON.stringify(receipt, null, 2)}\n`)
@@ -100,12 +118,23 @@ async function webChat() {
     --bind loopback --port ${WEB_PORT} --auth token --token ${token} >/tmp/openclaw-gateway.log 2>&1 </dev/null &
     for i in $(seq 60); do ss -ltn | grep -q ':${WEB_PORT} ' && exit 0; sleep 1; done; tail -20 /tmp/openclaw-gateway.log; exit 1`)
   const tunnel = forward(sandbox, WEB_PORT)
+  owned.tunnel = tunnel
   console.log(`OpenClaw web chat: http://127.0.0.1:${WEB_PORT}/#token=${token}`)
   console.log('Type "allow <host>" to let OpenClaw read a host, "audit" for the log, or "quit".')
   const input = createInterface({ input: process.stdin, output: process.stdout })
+  // Ctrl+C at the prompt ends the session like "quit", so cleanup runs.
+  let stop = false
+  input.on('SIGINT', () => {
+    stop = true
+    input.close()
+  })
   try {
     for (;;) {
-      const [command, host] = (await input.question('> ')).trim().split(/\s+/)
+      const line = await input.question('> ').catch(() => 'quit')
+      if (stop) {
+        break
+      }
+      const [command, host] = line.trim().split(/\s+/)
       if (command === 'allow' && host) {
         await allow(host)
       } else if (command === 'audit') {
@@ -130,14 +159,48 @@ async function allow(host: string) {
   console.log(`Policy updated: ${host} read-only for OpenClaw, no restart.`)
 }
 
-async function cleanup() {
-  for (const args of [['sandbox', 'delete', sandbox], ['provider', 'delete', provider]]) {
-    await openshell(args).catch(() => {
-      // Already gone, or never created.
-    })
-  }
-  const left = await openshell(['sandbox', 'list']).catch(() => '')
-  console.log(left.includes(sandbox) ? `Sandbox ${sandbox} is still listed; delete it with the openshell CLI.` : 'Sandbox and provider deleted.')
+// One cleanup path for normal exit, errors, Ctrl+C and SIGTERM. Deletes only what this run created.
+let cleaning: Promise<void> | undefined
+function cleanup(): Promise<void> {
+  cleaning ??= (async () => {
+    owned.tunnel?.kill()
+    // Let an in-flight create settle first, or the delete can run before the sandbox exists.
+    await owned.starting?.catch(() => {})
+    const left: string[] = []
+    const remove = async (args: string[]) => {
+      for (let attempt = 0; attempt < 3; attempt++) {
+        try {
+          await openshell(args)
+          return
+        } catch (e) {
+          if (/not found/i.test((e as Error).message)) {
+            return
+          }
+        }
+        await new Promise((r) => setTimeout(r, 2000))
+      }
+      left.push(`${args[0]} ${args[2]}`)
+    }
+    if (owned.sandbox) {
+      await remove(['sandbox', 'delete', sandbox])
+    }
+    if (owned.provider) {
+      await remove(['provider', 'delete', provider])
+    }
+    if (left.length) {
+      console.error(`Not deleted: ${left.join(', ')}`)
+      process.exitCode = 1
+    } else {
+      console.log('Sandbox and provider deleted.')
+    }
+  })()
+  return cleaning
+}
+for (const signal of ['SIGINT', 'SIGTERM'] as const) {
+  process.once(signal, () => {
+    process.exitCode = 130
+    void cleanup().finally(() => process.exit())
+  })
 }
 
 try {

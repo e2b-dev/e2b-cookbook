@@ -31,6 +31,12 @@ test('counts model calls apart from what the agent reached', () => {
   })
 })
 
+test('a denied request to the model host is a denial, not a model call', () => {
+  // Constructed: what a template/profile mismatch (another Node path) would log.
+  const line = '[1795702070.000] [sandbox] [OCSF ] [ocsf] NET:OPEN [MED] DENIED /usr/lib/openclaw/tools/node-v24.23.0/bin/node(0) -> api.anthropic.com:443 [reason:transparent_tcp_policy_denied]'
+  assert.deepEqual(summarize(parseAudit(line)), { modelCalls: 0, allowed: [], denied: ['node api.anthropic.com:443'] })
+})
+
 test('an L7 denial of a write on an allowed host is a denial', () => {
   const line = '[1795702110.000] [sandbox] [OCSF ] [ocsf] HTTP:POST [MED] DENIED POST https://news.ycombinator.com/comment [policy:news_ycombinator_com engine:l7]'
   assert.deepEqual(summarize(parseAudit(line)).denied, ['POST https://news.ycombinator.com/comment'])

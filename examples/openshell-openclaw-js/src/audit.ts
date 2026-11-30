@@ -33,10 +33,12 @@ export function parseAudit(log: string): Decision[] {
   return decisions
 }
 
-export const hostOf = (d: Decision) => (d.kind === 'http' ? new URL(d.target).host : d.target.replace(/:\d+$/, ''))
+export const hostOf = (d: Decision) => (d.kind === 'http' ? new URL(d.target).hostname : d.target.replace(/:\d+$/, ''))
 
 // Model calls go through the provider: the supervisor adds the key on the way out.
-export const isModelCall = (d: Decision) => hostOf(d) === 'api.anthropic.com'
+// Only an allowed request to exactly api.anthropic.com is a model call with the key added.
+// A denied one stays in `denied`, so a template/profile mismatch is visible.
+export const isModelCall = (d: Decision) => d.allowed && hostOf(d) === 'api.anthropic.com'
 
 export function summarize(decisions: Decision[]) {
   const visible = decisions.filter((d) => !isModelCall(d))

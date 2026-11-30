@@ -2,7 +2,7 @@
 // `npm run connect` in that checkout keeps the gateway tunnel open and writes the
 // CLI's gateway config and client certificates under .openshell-separated.
 import { spawn } from 'node:child_process'
-import { existsSync, openSync } from 'node:fs'
+import { existsSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 
 const dir = resolve(process.env.OPENSHELL_E2B_DIR ?? '../../../openshell-e2b')
@@ -18,12 +18,14 @@ export function checkSetup() {
 export function openshell(args: string[], extraEnv: Record<string, string> = {}): Promise<string> {
   return new Promise((resolvePromise, reject) => {
     const child = spawn(bin, args, { env: { ...env, ...extraEnv }, stdio: ['ignore', 'pipe', 'pipe'] })
-    let out = ''
-    let err = ''
-    child.stdout.on('data', (d) => { out += d })
-    child.stderr.on('data', (d) => { err += d })
+    const outChunks: Buffer[] = []
+    const errChunks: Buffer[] = []
+    child.stdout.on('data', (d: Buffer) => { outChunks.push(d) })
+    child.stderr.on('data', (d: Buffer) => { errChunks.push(d) })
     child.on('error', reject)
     child.on('close', (code) => {
+      const out = Buffer.concat(outChunks).toString('utf8')
+      const err = Buffer.concat(errChunks).toString('utf8')
       if (code === 0) {
         resolvePromise(out)
       } else {
@@ -37,12 +39,12 @@ export function openshell(args: string[], extraEnv: Record<string, string> = {})
 export const exec = (sandbox: string, command: string) =>
   openshell(['sandbox', 'exec', '-n', sandbox, '--no-tty', '--', 'sh', '-c', command])
 
-// `sandbox create` stays attached to the sandbox's command, so it runs detached
-// (output in `logFile`) and readiness comes from `sandbox list`.
-export async function createSandbox(name: string, provider: string, logFile: string) {
-  const log = openSync(logFile, 'w')
-  spawn(bin, ['sandbox', 'create', '--name', name, '--provider', provider, '--no-tty', '--', 'sleep', 'infinity'],
-    { env, detached: true, stdio: ['ignore', log, log] }).unref()
+// Starts a sandbox with one provider. Returns once the gateway accepted it; a name
+// clash fails here. Then waitReady() waits for the VMs.
+export const startSandbox = (name: string, provider: string) =>
+  openshell(['sandbox', 'create', '--name', name, '--provider', provider, '--detach', '--no-tty', '--', 'sleep', 'infinity'])
+
+export async function waitReady(name: string) {
   for (let i = 0; i < 180; i++) {
     const list = await openshell(['sandbox', 'list'])
     if (list.split('\n').some((l) => l.startsWith(`${name} `) && /\bReady\b/.test(l))) {
@@ -50,7 +52,7 @@ export async function createSandbox(name: string, provider: string, logFile: str
     }
     await new Promise((r) => setTimeout(r, 1000))
   }
-  throw new Error(`Sandbox ${name} did not become Ready in 3 minutes; see ${logFile}`)
+  throw new Error(`Sandbox ${name} did not become Ready in 3 minutes`)
 }
 
 // Forwards a loopback port inside the sandbox to the same port on this machine,

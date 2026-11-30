@@ -22,7 +22,7 @@ const WORKERS = [
 ]
 type Worker = (typeof WORKERS)[number]
 const REPO_DIR = 'repo' // uploaded as /sandbox/repo
-const CLAUDE_MODEL = process.env.CLAUDE_MODEL ?? 'claude-haiku-4-5'
+const CLAUDE_MODEL = process.env.CLAUDE_MODEL ?? 'claude-haiku-5-5'
 const AGENT_SECONDS = 600
 const MAX_SOURCE_BYTES = 256 * 1024
 

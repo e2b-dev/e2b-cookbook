@@ -54,7 +54,7 @@ cp .env.example .env   # set E2B_API_KEY, ANTHROPIC_API_KEY, OPENAI_API_KEY and 
 npm start
 ```
 
-`CLAUDE_MODEL` sets the model for Claude Code and OpenCode (default `claude-haiku-4-5`).
+`CLAUDE_MODEL` sets the model for Claude Code and OpenCode (default `claude-haiku-5-5`).
 
 The script imports three provider profiles ([Claude Code](./fleet-claude-code.yaml), [OpenCode](./fleet-opencode.yaml), [Codex](./fleet-codex.yaml)) and creates one provider per agent. Then each worker:
 

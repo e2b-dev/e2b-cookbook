@@ -47,7 +47,7 @@ test('flags an allowed destination other than the model host', () => {
 })
 
 test('Codex reads the placeholder through a provider, over plain HTTPS, without its own sandbox', () => {
-  const cmd = agentCommand('codex', '3-csv', 'claude-haiku-4-5')
+  const cmd = agentCommand('codex', '3-csv', 'claude-haiku-5-5')
   assert.match(cmd, /-c model_provider=openshell /)
   assert.match(cmd, /env_key="OPENAI_API_KEY"/)
   assert.match(cmd, /supports_websockets=false/)
@@ -56,18 +56,18 @@ test('Codex reads the placeholder through a provider, over plain HTTPS, without 
 })
 
 test('OpenCode runs headless on the Anthropic model, approving its own prompts', () => {
-  const cmd = agentCommand('opencode', '2-duration', 'claude-haiku-4-5')
+  const cmd = agentCommand('opencode', '2-duration', 'claude-haiku-5-5')
   assert.match(cmd, /^opencode run "/)
-  assert.match(cmd, / --model anthropic\/claude-haiku-4-5 /)
+  assert.match(cmd, / --model anthropic\/claude-haiku-5-5 /)
   assert.match(cmd, / --auto$/)
   assert.match(cmd, /\$\(cat issues\/2-duration\.md\)/)
   assert.throws(() => agentCommand('opencode', '2-duration', 'haiku $(id)'))
 })
 
 test('rejects shell syntax in the issue name and the model id', () => {
-  assert.throws(() => agentCommand('claude', '1-slugify; rm -rf /', 'claude-haiku-4-5'))
+  assert.throws(() => agentCommand('claude', '1-slugify; rm -rf /', 'claude-haiku-5-5'))
   assert.throws(() => agentCommand('claude', '1-slugify', 'haiku $(id)'))
-  assert.match(agentCommand('claude', '1-slugify', 'claude-haiku-4-5'), /^claude -p .* --model claude-haiku-4-5 /s)
+  assert.match(agentCommand('claude', '1-slugify', 'claude-haiku-5-5'), /^claude -p .* --model claude-haiku-5-5 /s)
 })
 
 test('count_tokens on the model host is not counted as inference', () => {

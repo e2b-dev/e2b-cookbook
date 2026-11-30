@@ -1,8 +1,8 @@
-# Run a fleet of coding agents under NVIDIA OpenShell on E2B: Claude Code and Codex
+# Run a fleet of coding agents under NVIDIA OpenShell on E2B: Claude Code, OpenCode and Codex
 
-This example starts three coding agents in parallel, one bug each: two Claude Code workers and one Codex worker. Each worker runs in its own [NVIDIA OpenShell](https://github.com/NVIDIA/OpenShell) sandbox on E2B, through the [openshell-e2b](https://github.com/e2b-dev/openshell-e2b) compute driver.
+This example starts three coding agents in parallel, one bug each: Claude Code, OpenCode and Codex. Each worker runs in its own [NVIDIA OpenShell](https://github.com/NVIDIA/OpenShell) sandbox on E2B, through the [openshell-e2b](https://github.com/e2b-dev/openshell-e2b) compute driver.
 
-- **The keys stay outside.** The Anthropic and OpenAI keys go into OpenShell providers on the gateway. Inside each sandbox, the key is a placeholder. The supervisor adds the real key only to that agent's API host, for that agent's binary.
+- **The keys stay outside.** The Anthropic and OpenAI keys go into OpenShell providers on the gateway. Claude Code and OpenCode share the Anthropic key, through two providers. Inside each sandbox, the key is a placeholder. The supervisor adds the real key only to that agent's API host, for requests from that agent's binary or a program it starts.
 - **Nothing else is reachable.** The sandboxes get no other network rule. Every other request the agents make is denied and recorded.
 - **The script does not trust the agents.** Only the assigned source file comes back from a worker. The original test runs against it in a fresh E2B sandbox with no internet and no keys.
 
@@ -15,7 +15,7 @@ flowchart TB
     H["main.ts on your machine<br/>(keys, openshell CLI, grading)"]
     H -->|"gRPC over local tunnel"| G["openshell-e2b gateway + driver<br/>(control VM, holds the keys)"]
     G --> W1["Worker 1: supervisor VM + agent VM<br/>Claude Code"]
-    G --> W2["Worker 2: supervisor VM + agent VM<br/>Claude Code"]
+    G --> W2["Worker 2: supervisor VM + agent VM<br/>OpenCode"]
     G --> W3["Worker 3: supervisor VM + agent VM<br/>Codex"]
     H -->|"one source file + original test"| V["Fresh E2B grader sandbox<br/>no internet, no keys"]
 ```
@@ -26,14 +26,14 @@ Each worker uses two E2B microVMs, the gateway one more, and each grader one. A 
 
 Requires Node 22.18 or later, an [E2B API key](https://e2b.dev/dashboard), an [Anthropic API key](https://console.anthropic.com) and an [OpenAI API key](https://platform.openai.com/api-keys).
 
-In a checkout of [openshell-e2b](https://github.com/e2b-dev/openshell-e2b) (OpenShell v0.1.9, with the agent template from e2b-dev/openshell-e2b#13), follow its README to build its templates into your E2B team, plus the two-agent worker template. Then keep the gateway tunnel open with that worker:
+In a checkout of [openshell-e2b](https://github.com/e2b-dev/openshell-e2b) (OpenShell v0.1.9, with the agent template from e2b-dev/openshell-e2b#13), follow its README to build its templates into your E2B team, plus the agent worker template. Then keep the gateway tunnel open with that worker:
 
 ```bash
 npm run template:workload:agents
 OPENSHELL_WORKLOAD_TEMPLATE=openshell-workload-agents npm run connect
 ```
 
-The worker template is E2B's `claude` template plus the OpenShell worker layers, the Codex CLI and its `codex-code-mode-host`, both pinned and SHA-256 verified.
+The worker template is E2B's `claude` template plus the OpenShell worker layers, OpenCode, the Codex CLI and its `codex-code-mode-host`, all pinned and SHA-256 verified.
 
 ## Run the fleet
 
@@ -43,35 +43,39 @@ cp .env.example .env   # set E2B_API_KEY, ANTHROPIC_API_KEY, OPENAI_API_KEY and 
 npm start
 ```
 
-The script imports the two provider profiles, [fleet-claude-code.yaml](./fleet-claude-code.yaml) and [fleet-codex.yaml](./fleet-codex.yaml), and creates one provider per key. Then each worker:
+The script imports three provider profiles, [fleet-claude-code.yaml](./fleet-claude-code.yaml), [fleet-opencode.yaml](./fleet-opencode.yaml) and [fleet-codex.yaml](./fleet-codex.yaml), and creates one provider per agent. A profile names the binary that may use the key, which is why Claude Code and OpenCode get separate providers for the same Anthropic key. Then each worker:
 
 1. creates an OpenShell sandbox with its provider, and uploads [repo/](./repo), a tiny library with three real bugs and failing tests;
 2. checks that its key inside the VM is an `openshell:resolve:…` placeholder;
-3. runs its agent headless on one issue: `claude -p` or `codex exec`;
+3. runs its agent headless on one issue: `claude -p`, `opencode run` or `codex exec`;
 4. sends only its source file back, which is graded with the original test in a fresh offline E2B sandbox;
 5. reads its sandbox's OpenShell log.
 
-A run on 2026-11-27 took 62 s:
+A run on 2026-11-30 took 55 s:
 
 ```text
-Results (62 s wall clock; graded with the original tests in a fresh offline sandbox)
-  ✓ [1] claude 1-slugify   57 s
-  ✓ [2] claude 2-duration  62 s
-  ✓ [3] codex  3-csv       58 s
+Results (55 s wall clock; graded with the original tests in a fresh offline sandbox)
+  ✓ [1] claude   1-slugify   52 s
+  ✓ [2] opencode 2-duration  48 s
+  ✓ [3] codex    3-csv       55 s
 
 OpenShell
-  [1] claude 5 requests to api.anthropic.com + 10 other API routes with the key · denied: claude http-intake.logs.us5.datadoghq.com
-  [2] claude 6 requests to api.anthropic.com + 10 other API routes with the key · denied: claude downloads.claude.ai, claude http-intake.logs.us5.datadoghq.com
-  [3] codex  4 requests to api.openai.com · denied: git-remote-http github.com, codex api.github.com, codex chatgpt.com, codex ab.chatgpt.com
+  [1] claude   6 requests to api.anthropic.com + 10 other API routes with the key · denied: claude http-intake.logs.us5.datadoghq.com
+  [2] opencode 10 requests to api.anthropic.com · denied: none
+  [3] codex    4 requests to api.openai.com · denied: git-remote-http github.com, codex api.github.com, codex chatgpt.com, codex ab.chatgpt.com
 ```
 
 What the log shows:
 
 - **Codex tries the internet on its own.** It went for `github.com`, `api.github.com`, `chatgpt.com` and `ab.chatgpt.com`. No rule allows them, so OpenShell denied them and recorded the program.
-- **Claude Code's telemetry and updater are denied** (`http-intake.logs.us5.datadoghq.com`, `downloads.claude.ai`).
-- **The key reaches more than inference.** Besides `POST /v1/messages`, Claude Code used its key on about ten other `api.anthropic.com` routes (settings, metrics, event logging). The provider grants the whole host. The receipt lists the routes.
+- **Claude Code's telemetry is denied** (`http-intake.logs.us5.datadoghq.com`, and sometimes its updater at `downloads.claude.ai`).
+- **The same key, used differently.** OpenCode used the Anthropic key only for inference (`POST /v1/messages`). Claude Code also used it on about ten other `api.anthropic.com` routes (settings, metrics, event logging). The provider grants the whole host. The receipt lists the routes.
 
-The receipt (`out/agents-<id>.json`) has, per worker: the agent's exit status, the grade, whether the tests were changed, the requests on the model host, and every denial. `out/` also keeps each agent's output and each sandbox's raw audit log. The script exits with 1 if a worker fails. It deletes the sandboxes and providers it created, also on Ctrl+C.
+The receipt (`out/agents-<id>.json`) has, per worker: the agent's exit status, the grade, whether the tests were changed, the requests on the model host, and every denial. `out/` also keeps each agent's output and each sandbox's raw audit log. The script exits with 1 if a worker fails. It deletes the sandboxes, graders and providers it created, also on Ctrl+C or SIGTERM: a resource counts as the run's from the moment its create starts, and nothing new starts once cleanup has begun.
+
+## OpenCode under OpenShell
+
+[src/agents.ts](./src/agents.ts) runs `opencode run --standalone`, so OpenCode runs in one process with no background server. Edits and shell commands are pre-approved through `OPENCODE_CONFIG_CONTENT`, and OpenCode's update check and model catalog download are off: OpenShell denies those hosts anyway. The variables go through `env`, because `timeout` runs its command as a program.
 
 ## Codex under OpenShell
 

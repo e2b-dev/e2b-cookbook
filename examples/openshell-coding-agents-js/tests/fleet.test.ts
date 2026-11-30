@@ -49,3 +49,12 @@ test('rejects shell syntax in the issue name and the model id', () => {
   assert.throws(() => agentCommand('claude', '1-slugify', 'haiku $(id)'))
   assert.match(agentCommand('claude', '1-slugify', 'claude-haiku-4-5'), /^claude -p .* --model claude-haiku-4-5 /s)
 })
+
+test('OpenCode runs in one process with edits pre-approved, after `timeout` via env', () => {
+  const cmd = agentCommand('opencode', '2-duration', 'claude-haiku-4-5')
+  // `timeout X cmd` runs cmd as a program, so variables go through `env`, not a bare prefix.
+  assert.match(cmd, /^env OPENCODE_DISABLE_AUTOUPDATE=1 /)
+  assert.match(cmd, /OPENCODE_DISABLE_MODELS_FETCH=1/)
+  assert.match(cmd, /"permission":\{"edit":"allow","bash":"allow"\}/)
+  assert.match(cmd, /opencode run --standalone --model anthropic\/claude-haiku-4-5 /)
+})

@@ -143,7 +143,7 @@ async function main() {
         throw e
       }
     })
-    providers[agent] = `agents-${id}-${{ claude: 'a', opencode: 'n', codex: 'o' }[agent]}`
+    providers[agent] = `agents-${id}-${p.suffix}`
     checkStop()
     owned.providers.add(providers[agent])
     // The key goes to the gateway through the CLI's environment, never its arguments.

@@ -1,12 +1,13 @@
-// The two agents, their provider profiles, and the headless command for each.
+// The three agents, their provider profiles, and the headless command for each.
 
 export type Agent = 'claude' | 'opencode' | 'codex'
 
-export const PROFILES: Record<Agent, { file: string; type: string; key: string; host: string; route: string }> = {
-  claude: { file: 'fleet-claude-code.yaml', type: 'fleet-claude-code', key: 'ANTHROPIC_API_KEY', host: 'api.anthropic.com', route: 'POST /v1/messages' },
-  // Same Anthropic key as Claude Code, through its own profile: a profile names the binary that may use it.
-  opencode: { file: 'fleet-opencode.yaml', type: 'fleet-opencode', key: 'ANTHROPIC_API_KEY', host: 'api.anthropic.com', route: 'POST /v1/messages' },
-  codex: { file: 'fleet-codex.yaml', type: 'fleet-codex', key: 'OPENAI_API_KEY', host: 'api.openai.com', route: 'POST /v1/responses' },
+// Claude Code and OpenCode use the same Anthropic key through two providers.
+// Each provider lets only its own binary, and the programs it starts, use the key.
+export const PROFILES: Record<Agent, { suffix: string; file: string; type: string; key: string; host: string; route: string }> = {
+  claude: { suffix: 'a', file: 'fleet-claude-code.yaml', type: 'fleet-claude-code', key: 'ANTHROPIC_API_KEY', host: 'api.anthropic.com', route: 'POST /v1/messages' },
+  opencode: { suffix: 'c', file: 'fleet-opencode.yaml', type: 'fleet-opencode', key: 'ANTHROPIC_API_KEY', host: 'api.anthropic.com', route: 'POST /v1/messages' },
+  codex: { suffix: 'o', file: 'fleet-codex.yaml', type: 'fleet-codex', key: 'OPENAI_API_KEY', host: 'api.openai.com', route: 'POST /v1/responses' },
 }
 
 const quote = (s: string) => `'${s.replace(/'/g, `'\\''`)}'`
@@ -25,11 +26,9 @@ export function agentCommand(agent: Agent, issue: string, claudeModel: string): 
     return `claude -p "${task}" --model ${claudeModel} --dangerously-skip-permissions --output-format text`
   }
   if (agent === 'opencode') {
-    // --standalone: one process, no background server. Edits and shell commands are
-    // pre-approved (OpenShell is the sandbox); OpenCode's update check and model
-    // catalog download are off, since OpenShell denies those hosts anyway.
-    const config = quote(JSON.stringify({ permission: { edit: 'allow', bash: 'allow' } }))
-    return `env OPENCODE_DISABLE_AUTOUPDATE=1 OPENCODE_DISABLE_MODELS_FETCH=1 OPENCODE_DISABLE_LSP_DOWNLOAD=1 OPENCODE_CONFIG_CONTENT=${config} opencode run --standalone --model anthropic/${claudeModel} "${task}"`
+    // OpenCode reads the placeholder from ANTHROPIC_API_KEY by itself. --auto approves
+    // its own permission prompts, because OpenShell is the sandbox.
+    return `opencode run "${task}" --model anthropic/${claudeModel} --auto`
   }
   // OpenShell is the sandbox here, so Codex's own sandbox and approvals are off.
   // OpenShell sets the placeholder only under OPENAI_API_KEY, which Codex reads only

@@ -9,7 +9,7 @@ from dotenv import load_dotenv
 from e2b import AsyncSandbox, SandboxQuery, SandboxState
 from openai import AsyncOpenAI
 from pydantic_ai import Agent
-from pydantic_ai.models.openai import OpenAIChatModel
+from pydantic_ai.models.openai import OpenAIResponsesModel
 from pydantic_ai.providers.openai import OpenAIProvider
 from pydantic_ai.usage import UsageLimits
 from pydantic_ai.workspaces import Workspace
@@ -41,8 +41,8 @@ def configure() -> None:
 
 def make_agent(*extra_capabilities) -> Agent:
     configure()
-    model = OpenAIChatModel(
-        os.getenv("MODEL", "gpt-4.1-mini"),
+    model = OpenAIResponsesModel(
+        os.getenv("MODEL", "gpt-5.6-luna"),
         provider=OpenAIProvider(openai_client=AsyncOpenAI(max_retries=0, timeout=30)),
     )
     return Agent(

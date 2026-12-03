@@ -13,7 +13,7 @@ uv sync --locked
 cp .env.example .env
 ```
 
-Set `E2B_API_KEY` and `OPENAI_API_KEY` in `.env`. `MODEL` defaults to `gpt-4.1-mini`, a small OpenAI model with function-tool support. Changing the provider requires changing the model construction and installing its provider extra. The keys stay in the host process; they are never uploaded to the sandbox or sent in prompts.
+Set `E2B_API_KEY` and `OPENAI_API_KEY` in `.env`. `MODEL` defaults to `gpt-5.6-luna`, a small OpenAI model with function-tool support. Changing the provider requires changing the model construction and installing its provider extra. The keys stay in the host process; they are never uploaded to the sandbox or sent in prompts.
 
 ```bash
 uv run python main.py

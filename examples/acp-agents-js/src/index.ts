@@ -59,10 +59,11 @@ try {
   await sandbox.files.makeDir(cwd)
 
   // Start the agent inside the sandbox and connect an ACP client to it.
-  const agent = await ACPAgent.start(sandbox, agentConfig.command, app, {
+  const agent = new ACPAgent(sandbox, agentConfig.command, app, {
     cwd,
     envs: agentConfig.envs,
   })
+  await agent.start()
   // Requests to the agent go through agent.connection.agent.
   const acp = agent.connection.agent
 

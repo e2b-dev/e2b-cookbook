@@ -181,6 +181,11 @@ const scripts: {
 // This runner would nest sandbox creation and has no training GPU. Core reward
 // checks run in .github/workflows/trl-grpo.yml; live smoke and training are separate:
 //   trl-grpo-python
+// Needs an openshell-e2b gateway (its own E2B templates and a control VM) reached
+// through a local tunnel, plus Anthropic and OpenAI keys; each run creates up to
+// six worker VMs through that gateway and three grader sandboxes. Offline checks run in
+// .github/workflows/openshell-coding-agents.yml:
+//   openshell-coding-agents-js
 // Part 2 needs an openshell-e2b gateway (its own E2B templates and a control VM)
 // reached through a local tunnel, and Part 1 creates its own rollout and grader
 // sandboxes, so uploading it would nest sandboxes. Offline checks run in

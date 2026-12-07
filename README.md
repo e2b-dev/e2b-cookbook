@@ -325,6 +325,7 @@ Read more about E2B on the [E2B website](https://e2b.dev/?utm_source=github&utm_
 **Reinforcement learning**
 
 - [Code rewards for TRL GRPO with E2B](./examples/trl-grpo-python) — first code rewards without a GPU, then train on JSON-processing tasks with sandboxed Python execution.
+- [Keep RL coding rollouts from downloading the fix with OpenShell](./examples/openshell-rl-egress-audit-python) — the same coding task and scripted policies under a host allow-list on E2B and under OpenShell path rules with a record of denied requests; no model or GPU.
 
 **Remote execution integrations**
 
@@ -425,6 +426,7 @@ Read more about E2B on the [E2B website](https://e2b.dev/?utm_source=github&utm_
 - Run Claude Code, OpenCode and Codex workers under NVIDIA OpenShell: keys stay outside the sandboxes, nothing else is reachable, and fixes are graded offline - [TypeScript](./examples/openshell-coding-agents-js)
 - Warm an E2B sandbox and rerun tests after adding a local regression case - [Python](./examples/crabbox-e2b-python)
 - Teach Hermes an incident-triage playbook and reuse it in a fresh session - [Python](./examples/hermes-incident-playbook-python)
+- Run a personal agent (OpenClaw) under NVIDIA OpenShell: the key stays outside the sandbox, hosts are allowed read-only while it runs, and every denial is recorded - [TypeScript](./examples/openshell-openclaw-js)
 
 ## Running the examples as a test suite
 

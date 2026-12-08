@@ -154,9 +154,9 @@ Read more about E2B on the [E2B website](https://e2b.dev/?utm_source=github&utm_
     </tr>
     <tr>
       <td rowspan="2">Fireworks AI</td>
-      <td>Qwen2.5-Coder-32B-Instruct</td>
+      <td>Kimi K3</td>
       <td>Code interpreter</td>
-      <td><a href="./examples/fireworks-code-interpreter-python/qwen_code_interpreter.ipynb">Python</a></td>
+      <td><a href="./examples/fireworks-code-interpreter-python/kimi_code_interpreter.ipynb">Python</a></td>
       <td>-</td>
     </tr>
     <tr>

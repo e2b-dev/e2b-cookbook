@@ -63,6 +63,7 @@ const scripts: {
   { name: 'mcp-claude-code-js', interpreter: 'npm', file: './examples/mcp-claude-code-js/' },
   { name: 'openai-js', interpreter: 'npm', file: './examples/openai-js/' },
   { name: 'openai-python', interpreter: 'jupyter', file: './examples/openai-python/openai.ipynb' },
+  { name: 'fireworks-code-interpreter-python', interpreter: 'jupyter', file: './examples/fireworks-code-interpreter-python/kimi_code_interpreter.ipynb' },
   // http-proxy-middleware 4 requires Node ^22.15 || ^24 || >=26.
   { name: 'custom-sandbox-domain-proxy', interpreter: 'npm', file: './examples/custom-sandbox-domain-proxy/', nodeVersion: '22.22.0' },
   // @e2b/pi and Pi's SDK require Node 22.19 or newer.
@@ -140,11 +141,6 @@ const scripts: {
 // connectivity problem this suite cannot fix, and mcp-client-js,
 // mcp-custom-server-js and mcp-custom-template-js already cover the gateway:
 //   mcp-groq-exa-js
-// Calls a model the Fireworks account cannot reach: qwen2p5-coder-32b-instruct
-// returns 404 "Model not found, inaccessible, and/or not deployed", which does not
-// distinguish a retired model from one this account has not deployed. Needs someone
-// with the Fireworks account to pick a current model, then move it back up:
-//   fireworks-code-interpreter-python
 // Needs a provider secret this repo does not have. `gh secret list` shows only
 // ANTHROPIC, E2B, FIRECRAWL, FIREWORKS, GROQ, MISTRAL, OPENAI and TOGETHER, so
 // these can only ever fail on a missing key rather than on anything real. Add

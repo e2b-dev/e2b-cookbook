@@ -326,6 +326,7 @@ Read more about E2B on the [E2B website](https://e2b.dev/?utm_source=github&utm_
 
 - [Code rewards for TRL GRPO with E2B](./examples/trl-grpo-python) — first code rewards without a GPU, then train on JSON-processing tasks with sandboxed Python execution.
 - [Code execution for verl ReTool with E2B](./examples/verl-retool-python) — replay ReTool trajectories through the recipe's E2B tool and reward without a GPU, then switch a training run to E2B with one override.
+- [Keep RL coding rollouts from downloading the fix with OpenShell](./examples/openshell-rl-egress-audit-python) — the same coding task and scripted policies under a host allow-list on E2B and under OpenShell path rules with a record of denied requests; no model or GPU.
 
 **Remote execution integrations**
 
@@ -350,6 +351,12 @@ Read more about E2B on the [E2B website](https://e2b.dev/?utm_source=github&utm_
       <td>Hatchet durable task that creates an E2B sandbox, runs code, kills it and reconnects to its snapshot</td>
       <td>-</td>
       <td><a href="./examples/hatchet-sandbox-e2b-js">TypeScript</a></td>
+    </tr>
+    <tr>
+      <td><a href="https://github.com/e2e-inc/e2e">e2e</a></td>
+      <td>Run end-to-end tests on Android and in Chromium, one sandbox per target for each test worker</td>
+      <td>-</td>
+      <td><a href="./examples/e2e-android-web-tests-js">TypeScript</a></td>
     </tr>
   </tbody>
 </table>
@@ -417,8 +424,10 @@ Read more about E2B on the [E2B website](https://e2b.dev/?utm_source=github&utm_
 - Map custom subdomains to your sandboxes - [TypeScript](./examples/custom-sandbox-domain-proxy)
 - Delete old paused sandboxes by age and metadata - [Python/Shell](./examples/cleanup-paused-sandboxes)
 - Feedback analyst agent on Flue, publishing an HTML report from a sandbox - [TypeScript](./examples/flue-feedback-analyst-js)
+- Run Claude Code, OpenCode and Codex workers under NVIDIA OpenShell: keys stay outside the sandboxes, nothing else is reachable, and fixes are graded offline - [TypeScript](./examples/openshell-coding-agents-js)
 - Warm an E2B sandbox and rerun tests after adding a local regression case - [Python](./examples/crabbox-e2b-python)
 - Teach Hermes an incident-triage playbook and reuse it in a fresh session - [Python](./examples/hermes-incident-playbook-python)
+- Run a personal agent (OpenClaw) under NVIDIA OpenShell: the key stays outside the sandbox, hosts are allowed read-only while it runs, and every denial is recorded - [TypeScript](./examples/openshell-openclaw-js)
 
 ## Running the examples as a test suite
 

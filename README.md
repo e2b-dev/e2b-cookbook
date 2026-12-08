@@ -147,7 +147,7 @@ Read more about E2B on the [E2B website](https://e2b.dev/?utm_source=github&utm_
     </tr>
     <tr>
       <td>Groq</td>
-      <td>Llama 3</td>
+      <td>GPT-OSS 120B</td>
       <td>Code interpreter via function calling</td>
       <td><a href="./examples/groq-code-interpreter-python/groq_code_interpreter.ipynb">Python</a></td>
       <td><a href="./examples/groq-code-interpreter-js">TypeScript</a></td>
@@ -411,7 +411,7 @@ Read more about E2B on the [E2B website](https://e2b.dev/?utm_source=github&utm_
 
 **Example use cases**
 
-- Upload dataset and analyze it with Llama 3.3 - [Python](./examples/upload-dataset-code-interpreter)
+- Upload dataset and analyze it with GPT-OSS 120B on Groq - [Python](./examples/upload-dataset-code-interpreter)
 - Scrape Airbnb and analyze data with Claude Opus 5 and Firecrawl - [TypeScript](./examples/firecrawl-scrape-and-analyze-airbnb-data)
 - Visualize website topics with Claude Sonnet 5 and Firecrawl - [Python](./examples/claude-visualize-website-topics)
 - Next.js app with LLM + Code Interpreter and streaming - [TypeScript](./examples/nextjs-code-interpreter)

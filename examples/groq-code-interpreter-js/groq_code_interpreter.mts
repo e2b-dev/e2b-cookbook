@@ -13,9 +13,9 @@ const GROQ_API_KEY = process.env.GROQ_API_KEY
 const E2B_API_KEY = process.env.E2B_API_KEY
 
 // Choose the model
-// You can use 8b or 70b version
-// const MODEL_NAME = "llama-3.1-8b-instant"
-const MODEL_NAME = 'llama-3.3-70b-versatile'
+// You can use the 120b or 20b version
+// const MODEL_NAME = "openai/gpt-oss-20b"
+const MODEL_NAME = 'openai/gpt-oss-120b'
 
 // Provide system prompt
 const SYSTEM_PROMPT = `you are a python data scientist. you are given tasks to complete and you run python code to solve them.

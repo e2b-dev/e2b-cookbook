@@ -15,14 +15,19 @@ The same client works for all three agents: only the sandbox template and the co
 The example creates a sandbox from the agent's template, then an `AsyncACPAgent` from [`e2b-acp`](https://pypi.org/project/e2b-acp/) starts the agent inside it and connects your ACP client over the agent's stdin and stdout:
 
 ```python
-agent = AsyncACPAgent(sandbox, "opencode acp", client, cwd=cwd, envs=envs)
-await agent.start()
+sandbox = await AsyncSandbox.create("opencode", timeout=600)
+try:
+    await sandbox.files.make_dir(cwd)
+    agent = AsyncACPAgent(sandbox, "opencode acp", client, cwd=cwd, envs=envs)
+    await agent.start()
 
-await agent.connection.initialize(protocol_version=acp.PROTOCOL_VERSION)
-session = await agent.connection.new_session(cwd=cwd, mcp_servers=[])
-await agent.connection.prompt(session_id=session.session_id, prompt=[acp.text_block("...")])
+    await agent.connection.initialize(protocol_version=acp.PROTOCOL_VERSION)
+    session = await agent.connection.new_session(cwd=cwd, mcp_servers=[])
+    await agent.connection.prompt(session_id=session.session_id, prompt=[acp.text_block("...")])
 
-await agent.stop()
+    await agent.stop()
+finally:
+    await sandbox.kill()
 ```
 
 `AsyncACPAgent` turns off the client filesystem and terminal capabilities in `initialize` and rejects agent requests for them, so the agent edits files and runs commands with its own tools inside the sandbox, never on the machine running your client. It does not restrict the agent's network access or the MCP servers you pass to it.

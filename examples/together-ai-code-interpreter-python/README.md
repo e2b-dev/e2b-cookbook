@@ -16,10 +16,9 @@ Add your API keys to the corresponding part of the notebook.
 ## 2. Choose your LLM
 
 In the Python notebook, uncomment the model of your choice. The recommended code generation models to choose from are:
-- [Llama 3.3 70B Instruct Turbo](https://api.together.ai/models/meta-llama/Llama-3.3-70B-Instruct-Turbo)
-- [Qwen 3.7 Plus](https://api.together.ai/models/Qwen/Qwen3.7-Plus) and [Qwen 3.6 Plus](https://api.together.ai/models/Qwen/Qwen3.6-Plus)
-- [DeepSeek V4 Pro](https://api.together.ai/models/deepseek-ai/DeepSeek-V4-Pro) and [DeepSeek V4 Flash](https://api.together.ai/models/deepseek-ai/DeepSeek-V4-Flash-0731)
-- [Qwen 2.5 7B Instruct Turbo](https://api.together.ai/models/Qwen/Qwen2.5-7B-Instruct-Turbo)
+- [Qwen 3.7 Plus](https://api.together.ai/models/Qwen/Qwen3.7-Plus) (default) and [Qwen 3.6 Plus](https://api.together.ai/models/Qwen/Qwen3.6-Plus)
+- [Qwen 3.8 Flash](https://api.together.ai/models/Qwen/Qwen3.8-Flash)
+- [DeepSeek V4.1 Flash](https://api.together.ai/models/deepseek-ai/DeepSeek-V4.1-Flash)
 
 See the complete list of Together AI models [here](https://api.together.ai/models).
 

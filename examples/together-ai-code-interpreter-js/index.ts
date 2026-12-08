@@ -21,12 +21,10 @@ if (!E2B_API_KEY) {
 
 // Choose from the codegen models:
 
-const MODEL_NAME = 'meta-llama/Llama-3.3-70B-Instruct-Turbo'
-// const MODEL_NAME = 'Qwen/Qwen3.7-Plus'
-// const MODEL_NAME = 'Qwen/Qwen2.5-7B-Instruct-Turbo'
+const MODEL_NAME = 'Qwen/Qwen3.7-Plus'
 // const MODEL_NAME = 'Qwen/Qwen3.6-Plus'
-// const MODEL_NAME = "deepseek-ai/DeepSeek-V4-Flash-0731"
-// const MODEL_NAME = "deepseek-ai/DeepSeek-V4-Pro"
+// const MODEL_NAME = 'Qwen/Qwen3.8-Flash'
+// const MODEL_NAME = 'deepseek-ai/DeepSeek-V4.1-Flash'
 
 // See the complete list of Together AI models here: https://api.together.ai/models.
 

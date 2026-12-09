@@ -181,6 +181,11 @@ const scripts: {
 // This runner would nest sandbox creation and has no training GPU. Core reward
 // checks run in .github/workflows/trl-grpo.yml; live smoke and training are separate:
 //   trl-grpo-python
+// Replays verl ReTool trajectories on the host through the recipe's E2B tool,
+// which creates and pools its own sandboxes, and needs a verl-recipe checkout.
+// Running it here would nest sandbox creation. Offline checks run in
+// .github/workflows/verl-retool.yml; the live run is a separate host-side smoke:
+//   verl-retool-python
 // Needs an openshell-e2b gateway (its own E2B templates and a control VM) reached
 // through a local tunnel, plus Anthropic and OpenAI keys; each run creates up to
 // six worker VMs through that gateway and three grader sandboxes. Offline checks run in

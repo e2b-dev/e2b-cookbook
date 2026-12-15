@@ -411,7 +411,7 @@ function testScript(
     return [
       INSTALL_POETRY_COMMAND,
       SET_PATH_COMMAND,
-      'poetry init --name my_project --python "^3.10" -n',
+      'poetry init --name my_project --python "^3.11" -n',
       'poetry add jupyter nbconvert pip python-dotenv',
       `poetry run jupyter nbconvert --debug --to markdown --execute --stdout ${notebookPath}`,
     ]

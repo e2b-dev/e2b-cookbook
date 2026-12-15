@@ -4,7 +4,7 @@
 set -euo pipefail
 
 repo="${RECIPE_REPO:-https://github.com/verl-project/verl-recipe.git}"
-commit="${RECIPE_COMMIT:-TBA}"
+commit="${RECIPE_COMMIT:-65fdda45d18a17795f847046476b150661308788}"
 
 cd "$(dirname "$0")"
 if [ ! -d recipe/.git ]; then

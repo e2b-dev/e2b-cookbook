@@ -1,7 +1,5 @@
 # Strands Agents data analyst in an E2B sandbox
 
-<!-- TODO before marking the PR ready: after strands-e2b is on PyPI, run `uv lock`, commit uv.lock, rerun `uv sync --locked && uv run main.py`, and drop this comment. -->
-
 A [Strands Agents](https://strandsagents.com/) agent analyzes a sales CSV with pandas and matplotlib. Its Python, shell, and file tools run in an E2B sandbox through [`strands-e2b`](https://github.com/e2b-dev/strands-e2b), so the code the model writes never runs on your machine.
 
 The script:

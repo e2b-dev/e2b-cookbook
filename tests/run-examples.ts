@@ -156,6 +156,8 @@ const scripts: {
 //   stirrup-python (its own auth header)
 //   veris-e2b-js (VERIS_API_KEY, VERIS_ENVIRONMENT_ID — Sandbox.create() provisions
 //     a Veris twin of the vendor stack, so it cannot run without a Veris account)
+//   rein-claude-code-security-js (REIN_API_KEY, plus an `anthropic-api-key` E2B secret
+//     in the runner's project)
 //   anchor-cloud-browser-js (ANCHOR_API_KEY — getApiKeys already forwards it.
 //     Once the secret exists, move this into the scripts list with a 600_000
 //     timeout: npm install plus the browser task does not fit 150s)

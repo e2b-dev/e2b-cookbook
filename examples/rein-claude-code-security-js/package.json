@@ -1,0 +1,19 @@
+{
+  "name": "rein-claude-code-security-js",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Run Claude Code in an E2B sandbox with the Rein runtime security sensor and review the run in Rein's Execution Feed.",
+  "scripts": {
+    "start": "tsx app.ts"
+  },
+  "license": "ISC",
+  "dependencies": {
+    "dotenv": "^17.4.2",
+    "e2b": "^2.38.3"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "tsx": "^4.19.2"
+  }
+}

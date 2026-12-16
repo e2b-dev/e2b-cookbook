@@ -74,9 +74,10 @@ async def main():
         await sandbox.files.make_dir(cwd)
 
         # Start the agent inside the sandbox and connect an ACP client to it.
-        agent = await AsyncACPAgent.start(
+        agent = AsyncACPAgent(
             sandbox, config["command"], Client(), cwd=cwd, envs=config["envs"]
         )
+        await agent.start()
         connection = agent.connection
 
         init = await connection.initialize(protocol_version=acp.PROTOCOL_VERSION)

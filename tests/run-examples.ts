@@ -182,11 +182,26 @@ const scripts: {
 // This runner would nest sandbox creation and has no training GPU. Core reward
 // checks run in .github/workflows/trl-grpo.yml; live smoke and training are separate:
 //   trl-grpo-python
+// Needs an openshell-e2b gateway (its own E2B templates and a control VM) reached
+// through a local tunnel, plus Anthropic and OpenAI keys; each run creates up to
+// six worker VMs through that gateway and three grader sandboxes. Offline checks run in
+// .github/workflows/openshell-coding-agents.yml:
+//   openshell-coding-agents-js
+// Part 2 needs an openshell-e2b gateway (its own E2B templates and a control VM)
+// reached through a local tunnel, and Part 1 creates its own rollout and grader
+// sandboxes, so uploading it would nest sandboxes. Offline checks run in
+// .github/workflows/openshell-rl-egress-audit.yml:
+//   openshell-rl-egress-audit-python
 // Orchestrates Hermes inside the separately published `hermes` template and
 // makes two provider calls so the agent can create and reuse a skill. Its unit
 // tests cover orchestration and cleanup; template/inference remains a separate,
 // explicitly approved smoke because this repository has no OpenRouter secret:
 //   hermes-incident-playbook-python
+// Needs an openshell-e2b gateway (its own E2B templates and a control VM) reached
+// through a local tunnel, plus an Anthropic key for the agent; each run creates two
+// E2B VMs through that gateway. Offline checks run in
+// .github/workflows/openshell-openclaw.yml:
+//   openshell-openclaw-js
 // Runs a long-lived agent/server process rather than a script that exits, so
 // this runner can only ever time out on them:
 //   flue-feedback-analyst-js, vercel-eve-feedback-analyst-js,
@@ -399,7 +414,7 @@ function testScript(
     return [
       INSTALL_POETRY_COMMAND,
       SET_PATH_COMMAND,
-      'poetry init --name my_project --python "^3.10" -n',
+      'poetry init --name my_project --python "^3.11" -n',
       'poetry add jupyter nbconvert pip python-dotenv',
       `poetry run jupyter nbconvert --debug --to markdown --execute --stdout ${notebookPath}`,
     ]

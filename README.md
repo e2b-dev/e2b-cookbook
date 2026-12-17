@@ -414,6 +414,11 @@ Read more about E2B on the [E2B website](https://e2b.dev/?utm_source=github&utm_
       <td><a href="./examples/mcp-browserbase-js">TypeScript</a></td>
     </tr>
     <tr>
+      <td>MCP Magic Hour</td>
+      <td>AI video, image, and audio generation agent using Magic Hour hosted MCP with E2B sandbox inspection</td>
+      <td><a href="./examples/mcp-magic-hour-js">TypeScript</a></td>
+    </tr>
+    <tr>
       <td>MCP Groq Exa (deprecated)</td>
       <td>AI research using Groq with Exa MCP server</td>
       <td><a href="./examples/mcp-groq-exa-js">TypeScript</a></td>

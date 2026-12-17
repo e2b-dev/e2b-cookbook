@@ -31,6 +31,19 @@ async function codeInterpret(codeInterpreter: Sandbox, code: string): Promise<Re
     return exec.results
 }
 
+function extractPython(content: string): string {
+    const blocks = content.matchAll(/^[ \t]*```([^`\r\n]*)\r?\n([\s\S]*?)^[ \t]*```[ \t]*\r?$/gm)
+    const snippets: string[] = []
+    for (const [, language, body] of blocks) {
+        if (!/^(python|py)$/i.test(language.trim()) || !body.trim()) continue
+        const lines = body.split(/\r?\n/)
+        const indent = Math.min(...lines.filter(line => line.trim()).map(line => line.search(/\S/)))
+        snippets.push(lines.map(line => line.slice(indent)).join('\n'))
+    }
+    if (!snippets.length) throw new Error('The model returned no Python code blocks')
+    return snippets.join('\n\n')
+}
+
 async function chat(codeInterpreter: Sandbox, userMessage: string): Promise<Result[]> {
     console.log(`\n${'='.repeat(50)}\nUser Message: ${userMessage}\n${'='.repeat(50)}`)
 
@@ -50,9 +63,7 @@ async function chat(codeInterpreter: Sandbox, userMessage: string): Promise<Resu
         const responseMessage = typeof content === 'string'
             ? content
             : (content ?? []).map(chunk => (chunk.type === 'text' ? chunk.text : '')).join('')
-        const blocks = (responseMessage ?? '').matchAll(/^```(?:python|py)[ \t]*\r?\n([\s\S]*?)^```[ \t]*\r?$/gim)
-        const code = Array.from(blocks, match => match[1]).join('\n\n')
-        if (!code.trim()) throw new Error('The model returned no Python code blocks')
+        const code = extractPython(responseMessage ?? '')
         return codeInterpret(codeInterpreter, code)
     } catch (error) {
         console.error('Error during API call:', error)

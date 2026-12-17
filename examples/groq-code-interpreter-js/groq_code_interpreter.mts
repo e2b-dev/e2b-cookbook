@@ -18,19 +18,11 @@ const E2B_API_KEY = process.env.E2B_API_KEY
 const MODEL_NAME = 'openai/gpt-oss-120b'
 
 // Provide system prompt
-const SYSTEM_PROMPT = `you are a python data scientist. you are given tasks to complete and you run python code to solve them.
-- the python code runs in jupyter notebook.
-- every time you call "execute_python" tool, the python code is executed in a separate cell. it's okay to multiple calls to "execute_python".
-- display visualizations using matplotlib or any other visualization library directly in the notebook. don't worry about saving the visualizations to a file.
-- you have access to the internet and can make api requests.
-- you also have access to the filesystem and can read/write files.
-- you can install any pip package (if it exists) if you need to but the usual packages for data analysis are already preinstalled.
-- you can run any python code you want, everything is running in a secure sandbox environment
-`
+const SYSTEM_PROMPT = `Call execute_python once with a self-contained Jupyter cell. Use NumPy and Matplotlib, avoid downloads, and display the chart with plt.show().`
 
 // Define the task, feel free to change it
 const TASK =
-  'Visualize a distribution of height of men based on the latest data you know'
+  'Plot a histogram of 1,000 synthetic adult heights in cm using np.random.default_rng(42).normal(170, 10, 1000). Label the chart as synthetic.'
 
 // Define e2b code interpreter as a tool for the model
 const tools: Array<ChatCompletionTool> = [
@@ -71,16 +63,13 @@ async function codeInterpret(
     // on_result=...
   })
 
-  if (exec.error) {
-    console.log('[Code Interpreter ERROR]', exec.error)
-  } else {
-    return exec.results
-  }
+  if (exec.error) throw new Error(exec.error.value)
+  return exec.results
 }
 
 // Here's the main function that chat with the model.
 // We parse the response from the model and call the E2B code interpreter tool, when requested.
-async function chatWithLlama(
+async function chatWithGroq(
   e2b_code_interpreter: Sandbox,
   user_message: string,
 ): Promise<Result[]> {
@@ -98,53 +87,21 @@ async function chatWithLlama(
     max_tokens: 4096,
   })
 
-  const response_message = response.choices[0].message
-  const tool_calls = response_message.tool_calls
-
-  if (tool_calls) {
-    const tool_call = tool_calls[0]
-    const function_name = tool_call.function.name
-    const function_args = JSON.parse(tool_call.function.arguments)
-    if (function_name == 'execute_python') {
-      const code = function_args['code']
-      return await codeInterpret(e2b_code_interpreter, code)
-    } else {
-      throw Error(`Unknown tool ${function_name}`)
-    }
-  } else {
-    console.log(`(No tool call in model's response) ${response_message}`)
-    return []
+  const call = response.choices[0]?.message.tool_calls?.[0]
+  if (call?.function.name !== 'execute_python') {
+    throw new Error('Expected an execute_python tool call')
   }
+  const { code } = JSON.parse(call.function.arguments)
+  return codeInterpret(e2b_code_interpreter, code)
 }
 
-// Putting it together
-// We create the E2B code interpreter which we will use to run the code generated from the model
-const code_interpreter = await Sandbox.create({ apiKey: E2B_API_KEY })
-
-// Now we chat with the model
-const code_results = await chatWithLlama(code_interpreter, TASK)
-
-// Check if we have any code results
-if (!code_results) {
-  console.log('No code results')
-  process.exit(1)
+const sandbox = await Sandbox.create({ apiKey: E2B_API_KEY })
+try {
+  const results = await chatWithGroq(sandbox, TASK)
+  const png = results.find(result => result.png)?.png
+  if (!png) throw new Error('The code ran without producing a PNG chart')
+  fs.writeFileSync('height_distribution.png', Buffer.from(png, 'base64'))
+  console.log('Saved height_distribution.png')
+} finally {
+  await sandbox.kill()
 }
-
-// We can now access the results from the code interpreter
-const first_result = code_results[0]
-if (!first_result) {
-  console.log('No displayable result returned. The model may not have rendered a plot.')
-  process.exit(0)
-}
-
-// We can access the formats of the result
-console.log('Result has following formats:', first_result.formats())
-
-// E.g we can render the image
-fs.writeFileSync(
-  'height_distribution.png',
-  new Uint8Array(Buffer.from(first_result.png, 'base64')),
-)
-
-console.log('Execution completed successfully')
-process.exit(0)

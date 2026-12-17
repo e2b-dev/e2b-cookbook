@@ -32,9 +32,9 @@ async function codeInterpret(codeInterpreter: Sandbox, code: string): Promise<Re
 }
 
 function extractPython(content: string): string {
-    const blocks = content.matchAll(/^[ \t]*```([^`\r\n]*)\r?\n([\s\S]*?)^[ \t]*```[ \t]*\r?$/gm)
+    const blocks = content.matchAll(/^ {0,3}(`{3,})([^`\r\n]*)\r?\n([\s\S]*?)^ {0,3}\1`*[ \t]*\r?$/gm)
     const snippets: string[] = []
-    for (const [, language, body] of blocks) {
+    for (const [, , language, body] of blocks) {
         if (!/^(python|py)$/i.test(language.trim()) || !body.trim()) continue
         const lines = body.split(/\r?\n/)
         const indent = Math.min(...lines.filter(line => line.trim()).map(line => line.search(/\S/)))

@@ -1,8 +1,8 @@
 # AI Code Execution with Mistral's Codestral
 
-This project tests the capabilities of the new Mistral's model on data analysis tasks, using the [Code Interpreter SDK](https://github.com/e2b-dev/code-interpreter) by E2B. Codestral doesn't support using tools yet, so in this Python example, we added the code interpreting capabilities.
+This project tests the capabilities of the new Mistral's model on data analysis tasks, using the [Code Interpreter SDK](https://github.com/e2b-dev/code-interpreter) by E2B. Codestral supports [function calling](https://docs.mistral.ai/capabilities/function_calling), but to keep this example simple it asks the model to reply with a Python code block, then extracts the code and runs it in an E2B sandbox.
 
-We are going to build an AI assistant that performs data analysis on a CSV file. It is prompted to plot the average temperature over the years in Algeria,
+The model plots annual mean temperatures in Algeria from 1995 through 2019. The CSV records Fahrenheit temperatures and uses -99 for missing readings. The final year, 2020, ends in May for Algeria and is omitted.
 
 
 # Installation
@@ -33,15 +33,12 @@ The script performs the following steps:
     
 - Loads the API keys from the environment variables.
 - Uploads the `city_temperature.csv` dataset to the E2B sandboxed cloud environment.
-- Sends a prompt to the Codestal model to generate Python code for analyzing the dataset.
+- Sends a prompt to the Codestral model to generate Python code for analyzing the dataset.
 - Executes the generated Python code using the E2B Code Interpreter SDK.
 - Saves any generated visualization as PNG file.
   
 
-After running the program, you should get the result of the data analysis task saved in a `image_1.png` file. You should see the plot of average temperature in Algeria evolving in time, something like this:
-
-![Example of the output](image_1.png)
-
+Check `image_1.png` for annual averages in °F. The script fails if the model returns no chart.
 
 # Connect with E2B & learn more
 If you encounter any problems, please let us know at our [Discord](https://discord.com/invite/U7KEcGErtQ).

@@ -1,5 +1,7 @@
 # AI Code Execution with Together AI models
 
+The example runs Python blocks in response order inside one E2B notebook session. It looks for a PNG across all results and fails if the regression chart is missing.
+
 This AI data analyst can plot a linear regression chart based on CSV data. It uses Together AI LLMs, and the [Code Interpreter SDK](https://github.com/e2b-dev/code-interpreter) by E2B for the code interpreting capabilities. The SDK quickly creates a secure cloud sandbox powered by [Firecracker](https://github.com/firecracker-microvm/firecracker). Inside this sandbox is a running Jupyter server that the LLM can use.
 
 Read more about Together AI models [here](https://api.together.ai/models).

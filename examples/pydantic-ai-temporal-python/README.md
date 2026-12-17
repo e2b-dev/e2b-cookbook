@@ -13,7 +13,7 @@ uv sync --locked
 cp .env.example .env
 ```
 
-Set `E2B_API_KEY` and `OPENAI_API_KEY` in `.env`. `MODEL` defaults to `gpt-4.1-mini`. Both worker processes read the same configuration. Keys stay on the host and are not workflow input or sandbox files.
+Set `E2B_API_KEY` and `OPENAI_API_KEY` in `.env`. `MODEL` defaults to `gpt-5.6-luna`. Both worker processes read the same configuration. Keys stay on the host and are not workflow input or sandbox files.
 
 ```bash
 uv run python main.py

@@ -230,6 +230,12 @@ Read more about E2B on the [E2B website](https://e2b.dev/?utm_source=github&utm_
       <td>-</td>
     </tr>
     <tr>
+      <td>Strands Agents</td>
+      <td>Data analyst agent whose Python, shell, and file tools run in E2B</td>
+      <td><a href="./examples/strands-agents-python">Python</a></td>
+      <td>-</td>
+    </tr>
+    <tr>
       <td>DSPy RLMs</td>
       <td>Remote CPython and SQLite with host-side sub-model tools</td>
       <td><a href="./examples/dspy-rlms-python">Python</a></td>
@@ -426,6 +432,7 @@ Read more about E2B on the [E2B website](https://e2b.dev/?utm_source=github&utm_
 - Run Claude Code, OpenCode and Codex workers under NVIDIA OpenShell: keys stay outside the sandboxes, nothing else is reachable, and fixes are graded offline - [TypeScript](./examples/openshell-coding-agents-js)
 - Warm an E2B sandbox and rerun tests after adding a local regression case - [Python](./examples/crabbox-e2b-python)
 - Teach Hermes an incident-triage playbook and reuse it in a fresh session - [Python](./examples/hermes-incident-playbook-python)
+- Watch Claude Code with Rein runtime security: every prompt, command and file read in Rein's Execution Feed - [TypeScript](./examples/rein-claude-code-security-js)
 - Run a personal agent (OpenClaw) under NVIDIA OpenShell: the key stays outside the sandbox, hosts are allowed read-only while it runs, and every denial is recorded - [TypeScript](./examples/openshell-openclaw-js)
 
 ## Running the examples as a test suite

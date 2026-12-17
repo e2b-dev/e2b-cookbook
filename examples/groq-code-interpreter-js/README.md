@@ -1,9 +1,9 @@
-# Llama 3.3 + function calling + E2B Code interpreter        
+# GPT-OSS 120B on Groq + function calling + E2B Code interpreter        
 **Powered by open-source [Code Interpreter SDK](https://github.com/e2b-dev/code-interpreter) by [E2B](https://e2b.dev/docs)**
 
 E2B's code interpreter SDK quickly creates a secure cloud sandbox powered by [Firecracker](https://github.com/firecracker-microvm/firecracker).
 
-Inside this sandbox is a running Jupyter server that the LLM can use.
+The model calls a Python tool in the sandbox to generate a reproducible sample of synthetic heights and plot a histogram. The example runs without downloading a dataset.
 
 ### Step 1: Install dependencies
 
@@ -16,7 +16,7 @@ npm i
 
 ### Step 2: Define API keys
 
-Create `.env` file in the root of the project and add your E2B API key to it.
+Set `E2B_API_KEY` and `GROQ_API_KEY` in a local `.env` file.
 You can use `.env.template` as a template.
 ```bash
 cp .env.template .env
@@ -28,3 +28,5 @@ Just run the code by calling
 ```bash
 npm start
 ```
+
+Check `height_distribution.png` for the synthetic height histogram. The script fails if the model returns no chart and closes the sandbox even on error.

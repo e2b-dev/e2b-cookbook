@@ -4,6 +4,7 @@ import json
 import os
 import sys
 from pathlib import Path
+from unittest.mock import MagicMock
 
 import pytest
 from ag2.events import ToolCallEvent
@@ -105,3 +106,33 @@ async def test_upload_skips_bytecode_caches(
 
     assert (tmp_path / "repo" / "pkg" / "mod.py").read_text() == "x = 1\n"
     assert not (tmp_path / "repo" / "pkg" / "__pycache__").exists()
+
+
+async def test_missing_or_empty_repository_fails_before_opening_a_sandbox(
+    tmp_path: Path,
+) -> None:
+    env = MagicMock()
+
+    (tmp_path / "empty").mkdir()
+
+    for source in (tmp_path / "missing", tmp_path / "empty"):
+        with pytest.raises(FileNotFoundError, match="No files found"):
+            await main.upload_repository(env, source)
+
+    env.open.assert_not_called()
+
+
+async def test_upload_skips_symlinks_out_of_the_repository(
+    local_env: LocalEnvironment, tmp_path: Path
+) -> None:
+    source = tmp_path / "source"
+    source.mkdir()
+    (source / "mod.py").write_text("x = 1\n")
+    outside = tmp_path / "outside.py"
+    outside.write_text("SECRET = 1\n")
+    (source / "leak.py").symlink_to(outside)
+
+    await main.upload_repository(local_env, source)
+
+    assert (tmp_path / "repo" / "mod.py").read_text() == "x = 1\n"
+    assert not (tmp_path / "repo" / "leak.py").exists()

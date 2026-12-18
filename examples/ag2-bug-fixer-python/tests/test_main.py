@@ -117,3 +117,19 @@ async def test_missing_repository_fails_before_opening_a_sandbox(
         await main.upload_repository(env, tmp_path / "missing")
 
     env.open.assert_not_called()
+
+
+async def test_upload_skips_symlinks_out_of_the_repository(
+    local_env: LocalEnvironment, tmp_path: Path
+) -> None:
+    source = tmp_path / "source"
+    source.mkdir()
+    (source / "mod.py").write_text("x = 1\n")
+    outside = tmp_path / "outside.py"
+    outside.write_text("SECRET = 1\n")
+    (source / "leak.py").symlink_to(outside)
+
+    await main.upload_repository(local_env, source)
+
+    assert (tmp_path / "repo" / "mod.py").read_text() == "x = 1\n"
+    assert not (tmp_path / "repo" / "leak.py").exists()

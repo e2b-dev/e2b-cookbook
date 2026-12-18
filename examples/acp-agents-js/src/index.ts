@@ -39,9 +39,12 @@ if (!agentConfig) {
 // File edits and shell commands happen inside the sandbox, not on this machine.
 const app = client({ name: 'e2b-acp-cookbook' })
   .onRequest(methods.client.session.requestPermission, async ({ params: { toolCall, options } }) => {
-    const allow = options.find((o) => o.kind === 'allow_once') ?? options[0]
-    console.log(`\n[permission] ${toolCall.title} -> ${allow.name}`)
-    return { outcome: { outcome: 'selected', optionId: allow.optionId } }
+    // Approve one tool call at a time. Without a one-time approval option, reject
+    // rather than grant a standing one.
+    const option =
+      options.find((o) => o.kind === 'allow_once') ?? options.find((o) => o.kind === 'reject_once')
+    console.log(`\n[permission] ${toolCall.title} -> ${option?.name ?? 'cancelled'}`)
+    return { outcome: option ? { outcome: 'selected', optionId: option.optionId } : { outcome: 'cancelled' } }
   })
   .onNotification(methods.client.session.update, ({ params: { update } }) => {
     if (update.sessionUpdate === 'agent_message_chunk' && update.content.type === 'text') {

@@ -1,0 +1,10 @@
+[project]
+name = "battle-training-e2b-example"
+version = "0.1.0"
+description = "Prepare and validate a battle.training bot controller inside an E2B sandbox"
+requires-python = ">=3.10"
+dependencies = ["e2b-code-interpreter"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

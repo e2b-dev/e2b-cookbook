@@ -48,14 +48,17 @@ def require_environment() -> None:
 
 async def upload_repository(env: SandboxFactory, source: Path = FIXTURE_DIR) -> None:
     """Copy the local repository into the sandbox workdir."""
-    # Fail before creating a sandbox: with nothing uploaded, the tests would "pass" with zero tests.
-    if not source.is_dir():
-        raise FileNotFoundError(f"Repository to fix not found: {source}")
+    # Skip symlinks so files outside the repository never reach the sandbox.
+    files = [
+        path
+        for path in sorted(source.rglob("*"))
+        if path.is_file() and not path.is_symlink() and "__pycache__" not in path.parts
+    ]
+    # Fail before creating a sandbox: with nothing uploaded, the tests can "pass" with zero tests.
+    if not files:
+        raise FileNotFoundError(f"No files found in the repository to fix: {source}")
     async with env.open() as sandbox:
-        for path in sorted(source.rglob("*")):
-            # Skip symlinks so files outside the repository never reach the sandbox.
-            if path.is_symlink() or not path.is_file() or "__pycache__" in path.parts:
-                continue
+        for path in files:
             await sandbox.put_file(
                 PurePosixPath(path.relative_to(source).as_posix()),
                 path.read_bytes(),
@@ -66,8 +69,6 @@ async def run_tests(env: SandboxFactory) -> ExecResult:
     """Run the original test suite, restored first so edited tests cannot fake a pass."""
     async with env.open() as sandbox:
         for path in sorted((FIXTURE_DIR / "tests").glob("*.py")):
-            if path.is_symlink():
-                continue
             await sandbox.put_file(PurePosixPath("tests", path.name), path.read_bytes())
         return await sandbox.exec(TEST_COMMAND)
 

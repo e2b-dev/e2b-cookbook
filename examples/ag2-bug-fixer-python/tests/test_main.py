@@ -108,13 +108,16 @@ async def test_upload_skips_bytecode_caches(
     assert not (tmp_path / "repo" / "pkg" / "__pycache__").exists()
 
 
-async def test_missing_repository_fails_before_opening_a_sandbox(
+async def test_missing_or_empty_repository_fails_before_opening_a_sandbox(
     tmp_path: Path,
 ) -> None:
     env = MagicMock()
 
-    with pytest.raises(FileNotFoundError, match="not found"):
-        await main.upload_repository(env, tmp_path / "missing")
+    (tmp_path / "empty").mkdir()
+
+    for source in (tmp_path / "missing", tmp_path / "empty"):
+        with pytest.raises(FileNotFoundError, match="No files found"):
+            await main.upload_repository(env, source)
 
     env.open.assert_not_called()
 

@@ -48,6 +48,9 @@ def require_environment() -> None:
 
 async def upload_repository(env: SandboxFactory, source: Path = FIXTURE_DIR) -> None:
     """Copy the local repository into the sandbox workdir."""
+    # Fail before creating a sandbox: with nothing uploaded, the tests would "pass" with zero tests.
+    if not source.is_dir():
+        raise FileNotFoundError(f"Repository to fix not found: {source}")
     async with env.open() as sandbox:
         for path in sorted(source.rglob("*")):
             if path.is_file() and "__pycache__" not in path.parts:

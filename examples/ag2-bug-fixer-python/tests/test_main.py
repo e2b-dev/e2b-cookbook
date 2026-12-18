@@ -4,6 +4,7 @@ import json
 import os
 import sys
 from pathlib import Path
+from unittest.mock import MagicMock
 
 import pytest
 from ag2.events import ToolCallEvent
@@ -105,3 +106,14 @@ async def test_upload_skips_bytecode_caches(
 
     assert (tmp_path / "repo" / "pkg" / "mod.py").read_text() == "x = 1\n"
     assert not (tmp_path / "repo" / "pkg" / "__pycache__").exists()
+
+
+async def test_missing_repository_fails_before_opening_a_sandbox(
+    tmp_path: Path,
+) -> None:
+    env = MagicMock()
+
+    with pytest.raises(FileNotFoundError, match="not found"):
+        await main.upload_repository(env, tmp_path / "missing")
+
+    env.open.assert_not_called()

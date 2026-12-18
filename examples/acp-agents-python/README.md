@@ -32,7 +32,7 @@ finally:
 
 `AsyncACPAgent` turns off the client filesystem and terminal capabilities in `initialize` and rejects agent requests for them, so the agent edits files and runs commands with its own tools inside the sandbox, never on the machine running your client. It does not restrict the agent's network access or the MCP servers you pass to it.
 
-Your client still answers permission requests and receives the agent's messages and tool calls. This example approves each request with its `allow_once` option and prints the agent's progress.
+Your client still answers permission requests and receives the agent's messages and tool calls. This example approves each request with its `allow_once` option, rejects it when the agent offers only a standing approval, and prints the agent's progress.
 
 The ACP Python SDK is asynchronous, so the example uses `AsyncSandbox`.
 

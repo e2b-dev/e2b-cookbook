@@ -45,10 +45,16 @@ class Client:
     """
 
     async def request_permission(self, session_id, tool_call, options, **kwargs):
-        allow = next((o for o in options if o.kind == "allow_once"), options[0])
-        print(f"\n[permission] {tool_call.title} -> {allow.name}")
+        # Approve one tool call at a time. Without a one-time approval option,
+        # reject rather than grant a standing one.
+        option = next((o for o in options if o.kind == "allow_once"), None) or next(
+            (o for o in options if o.kind == "reject_once"), None
+        )
+        print(f"\n[permission] {tool_call.title} -> {option.name if option else 'cancelled'}")
+        if option is None:
+            return schema.RequestPermissionResponse(outcome=schema.DeniedOutcome(outcome="cancelled"))
         return schema.RequestPermissionResponse(
-            outcome=schema.AllowedOutcome(outcome="selected", option_id=allow.option_id)
+            outcome=schema.AllowedOutcome(outcome="selected", option_id=option.option_id)
         )
 
     async def session_update(self, session_id, update, **kwargs):

@@ -1,0 +1,21 @@
+{
+  "name": "twingate-e2b",
+  "version": "1.0.0",
+  "description": "Connect E2B sandboxes to private resources with Twingate",
+  "type": "module",
+  "scripts": {
+    "start": "tsx src/index.ts",
+    "typecheck": "tsc --noEmit",
+    "e2b:build": "tsx template/build.ts"
+  },
+  "license": "ISC",
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "tsx": "^4.19.2",
+    "typescript": "^5.9.3"
+  },
+  "dependencies": {
+    "dotenv": "^17.4.2",
+    "e2b": "^2.68.0"
+  }
+}

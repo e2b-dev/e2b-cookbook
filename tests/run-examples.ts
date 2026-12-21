@@ -51,6 +51,10 @@ const scripts: {
   // Runs the sandbox-to-sandbox demo; the laptop demos need tailcat on the host and are not covered.
   { name: 'tailcat-e2b-js', interpreter: 'npm', file: './examples/tailcat-e2b/js/' },
   { name: 'tailcat-e2b-python', interpreter: 'poetry', file: './examples/tailcat-e2b/python/' },
+  // Without TWINGATE_SERVICE_KEY, these check that the Client is installed in a sandbox
+  // from the template and stop before connecting. e2b 2.58 and later require Node 22.19 or newer.
+  { name: 'twingate-e2b-js', interpreter: 'npm', file: './examples/twingate-e2b/js/', nodeVersion: '22.22.0' },
+  { name: 'twingate-e2b-python', interpreter: 'poetry', file: './examples/twingate-e2b/python/' },
   { name: 'openai-ml-dataset-js', interpreter: 'npm', file: './examples/openai-ml-dataset-js/' },
   { name: 'openai-image-analysis-python', interpreter: 'jupyter', file: './examples/openai-image-analysis-python/image_analysis.ipynb' },
   { name: 'langchain-python', interpreter: 'poetry', file: './examples/langchain-python/' },
@@ -271,6 +275,8 @@ type TemplateBuild = {
   dir: string
   interpreter: Interpreter
   build: string
+  // As for examples: install this Node version before the build.
+  nodeVersion?: string
 }
 
 // example name -> template alias it creates a sandbox from
@@ -281,12 +287,15 @@ const TEMPLATE_USED_BY: Record<string, string> = {
   'docker-in-e2b-python': 'e2b-with-docker',
   'tailcat-e2b-js': 'tailcat',
   'tailcat-e2b-python': 'tailcat',
+  'twingate-e2b-js': 'twingate',
+  'twingate-e2b-python': 'twingate',
 }
 
 const TEMPLATE_BUILDS: TemplateBuild[] = [
   { alias: 'playwright-chromium', dir: './examples/playwright-in-e2b/', interpreter: 'npm', build: 'npm run e2b:build:prod' },
   { alias: 'e2b-with-docker', dir: './examples/docker-in-e2b/js/', interpreter: 'npm', build: 'npm run e2b:build:prod' },
   { alias: 'tailcat', dir: './examples/tailcat-e2b/js/', interpreter: 'npm', build: 'npm run e2b:build' },
+  { alias: 'twingate', dir: './examples/twingate-e2b/js/', interpreter: 'npm', build: 'npm run e2b:build', nodeVersion: '22.22.0' },
   { alias: 'browserbase-mcp-gateway', dir: './examples/mcp-custom-template-js/', interpreter: 'npm', build: 'npm run build' },
 ]
 
@@ -331,7 +340,8 @@ async function buildTemplates(logsDir: string, needed: Set<string>): Promise<str
         spec.interpreter === 'uv'
           ? ['pip install --quiet uv', 'PATH=/home/user/.local/bin/:$PATH', `cd ${SANDBOX_TEST_DIRECTORY}`, 'uv sync']
           : [`cd ${SANDBOX_TEST_DIRECTORY}`, 'npm install']
-      await sandbox.commands.run([...setup, spec.build].join(' && '), {
+      const nodePrefix = spec.nodeVersion ? nodeInstall(spec.nodeVersion) : []
+      await sandbox.commands.run([...nodePrefix, ...setup, spec.build].join(' && '), {
         onStdout: async (o) => { await fs.appendFile(logFilePath, o) },
         onStderr: async (o) => { await fs.appendFile(logFilePath, o) },
         envs: getApiKeys(),

@@ -1,0 +1,20 @@
+[tool.poetry]
+name = "twingate-e2b"
+version = "0.1.0"
+description = "Connect E2B sandboxes to private resources with Twingate"
+authors = ["Twingate"]
+readme = "../README.md"
+packages = [{ include = "twingate_e2b" }]
+
+[tool.poetry.dependencies]
+python = "^3.11"
+e2b = "^2.68.0"
+python-dotenv = "^1.0.1"
+
+[tool.poetry.scripts]
+start = "twingate_e2b.main:main"
+build-template = "twingate_e2b.build_template:main"
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"

@@ -1,0 +1,11 @@
+[project]
+name = "onecli-keyless-sandbox-python"
+version = "0.1.0"
+description = "Call an API that needs a key from an E2B sandbox that holds none: a OneCLI vault adds the key outside the sandbox"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "e2b>=2.68,<3",
+    "onecli-sdk>=0.10,<1",
+    "python-dotenv>=1.0.1",
+]

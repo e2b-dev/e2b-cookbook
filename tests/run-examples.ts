@@ -152,6 +152,7 @@ const scripts: {
 // these can only ever fail on a missing key rather than on anything real. Add
 // the secret and move them back up:
 //   watsonx-ai-code-interpreter-js / -python (WATSONX_API_KEY, _PROJECT_ID, _URL)
+//   importly-video-transcript-python (IMPORTLY_API_KEY)
 //   mcp-browserbase-js (BROWSERBASE_API_KEY, BROWSERBASE_PROJECT_ID, GEMINI_API_KEY)
 //   notte-browser-python (NOTTE_API_KEY)
 //   mcp-research-agent-js (EXA_API_KEY)

@@ -42,6 +42,7 @@ const scripts: {
   // `python -m pkg.mod` for packages whose entry uses absolute imports.
   entrypoint?: string
 }[] = [
+  { name: 'email-receipt-js', interpreter: 'npm', file: './examples/email-receipt-js/', nodeVersion: '22.22.0' },
   { name: 'hello-world-js', interpreter: 'npm', file: './examples/hello-world-js/' },
   { name: 'claude-code-interpreter-js', interpreter: 'npm', file: './examples/claude-code-interpreter-js/' },
   { name: 'firecrawl-scrape-and-analyze-airbnb-data', interpreter: 'npm', file: './examples/firecrawl-scrape-and-analyze-airbnb-data/' },

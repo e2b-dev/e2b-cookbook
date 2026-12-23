@@ -7,10 +7,10 @@ async function main() {
   const sandbox = await Sandbox.create({ timeoutMs: 90_000 })
   try {
     const run = await sandbox.runCode(source)
-    if (run.error || !run.logs.stdout.join('').includes('Email received')) {
-      throw new Error('Receipt check failed. Check outbound HTTPS and the demo request limit.')
+    if (run.error || !run.logs.stdout.join('').includes('Identity and challenge checks passed')) {
+      throw new Error('Identity check failed. Check outbound HTTPS and the demo request limit.')
     }
-    console.log('Email received in the sandbox.')
+    console.log('Identity and challenge checks passed in the sandbox.')
   } finally {
     await sandbox.kill()
   }

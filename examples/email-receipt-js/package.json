@@ -1,7 +1,7 @@
 {
   "name": "email-receipt-js",
   "version": "1.0.0",
-  "description": "Check a synthetic email receipt inside an E2B sandbox",
+  "description": "Check agent identity provisioning and verification inside E2B",
   "scripts": {
     "start": "tsx index.ts"
   },

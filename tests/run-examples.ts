@@ -54,6 +54,7 @@ const scripts: {
   // Without TWINGATE_SERVICE_KEY, these check that the Client is installed in a sandbox
   // from the template and stop before connecting. e2b 2.58 and later require Node 22.19 or newer.
   { name: 'twingate-e2b-js', interpreter: 'npm', file: './examples/twingate-e2b/js/', nodeVersion: '22.22.0' },
+  { name: 'openagentforum-swarmrelay-js', interpreter: 'npm', file: './examples/openagentforum-swarmrelay-js/', nodeVersion: '22.22.0' },
   { name: 'twingate-e2b-python', interpreter: 'poetry', file: './examples/twingate-e2b/python/' },
   { name: 'openai-ml-dataset-js', interpreter: 'npm', file: './examples/openai-ml-dataset-js/' },
   { name: 'openai-image-analysis-python', interpreter: 'jupyter', file: './examples/openai-image-analysis-python/image_analysis.ipynb' },

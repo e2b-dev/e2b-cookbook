@@ -37,13 +37,17 @@ machine.
 
 ```ts
 const agent = new HarnessAgent({
-  harness: createPi({ auth, model }), // e.g. 'openai' + 'openai/gpt-5.6-luna'
-  sandbox: createE2BSandbox({ timeoutMs: 10 * 60 * 1000 }),
+  harness: createPi(),
+  model, // e.g. 'openai/gpt-5.6-luna'
+  getSandboxSession: ({ sandboxId, abortSignal }) =>
+    resumeE2BNetworkSandboxSession({ sandboxId, abortSignal }),
 })
+const sandboxSession = await createE2BNetworkSandboxSession({ timeoutMs: 10 * 60 * 1000 })
+const session = await agent.createSession({ sandboxSession })
 ```
 
 Other harness adapters (`@ai-sdk/harness-claude-code`,
-`@ai-sdk/harness-codex`) plug into the same `sandbox` option.
+`@ai-sdk/harness-codex`) take the same sandbox session.
 
 ## 3. A creative-production agent (`src/harness-ai-creative-production-agent.ts`)
 
@@ -73,8 +77,9 @@ the ad set is presented — is not in the prompt either. It is
 
 ```ts
 const agent = new HarnessAgent({
-  harness: createPi({ auth, model }),
-  sandbox: createE2BSandbox({ sandbox: sbx }),
+  harness: createPi(),
+  model,
+  getSandboxSession,
   skills: await loadSkills(),   // .agents/skills/*/SKILL.md
 })
 ```
@@ -90,9 +95,9 @@ default face, the clearest tell of a machine-made ad.
 const sbx = await Sandbox.create({ timeoutMs: 15 * 60 * 1000 })
 await sbx.files.write('/home/user/brief/hero.png', new Uint8Array(image.uint8Array).buffer)
 
-const agent = new HarnessAgent({
-  harness: createPi({ auth, model }),
-  sandbox: createE2BSandbox({ sandbox: sbx }), // Pi works in a sandbox you own
+const session = await agent.createSession({
+  // Pi works in a sandbox you own
+  sandboxSession: await createE2BSandbox({ sandbox: sbx }).createSession(),
 })
 ```
 

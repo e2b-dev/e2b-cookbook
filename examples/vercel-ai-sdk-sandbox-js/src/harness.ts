@@ -4,25 +4,31 @@
 import 'dotenv/config'
 import { HarnessAgent } from '@ai-sdk/harness/agent'
 import { createPi } from '@ai-sdk/harness-pi'
-import { createE2BSandbox } from '@e2b/ai-sdk-sandbox'
+import {
+  createE2BNetworkSandboxSession,
+  resumeE2BNetworkSandboxSession,
+} from '@e2b/ai-sdk-sandbox'
 
 // Pick the provider from whichever key is set; Pi reads the key from the env.
-const [auth, model] = process.env.ANTHROPIC_API_KEY
-  ? (['anthropic', 'anthropic/claude-sonnet-5'] as const)
-  : (['openai', 'openai/gpt-5.6-luna'] as const)
+const model = process.env.ANTHROPIC_API_KEY
+  ? 'anthropic/claude-sonnet-5'
+  : 'openai/gpt-5.6-luna'
 
 const agent = new HarnessAgent({
-  harness: createPi({ auth, model }),
-  sandbox: createE2BSandbox({ timeoutMs: 10 * 60 * 1000 }),
+  harness: createPi(),
+  model,
+  getSandboxSession: ({ sandboxId, abortSignal }) =>
+    resumeE2BNetworkSandboxSession({ sandboxId, abortSignal }),
 })
 
-const session = await agent.createSession()
+const sandboxSession = await createE2BNetworkSandboxSession({ timeoutMs: 10 * 60 * 1000 })
 try {
+  const session = await agent.createSession({ sandboxSession })
   const result = await agent.generate({
     session,
     prompt: 'Write fizzbuzz.js and run it with node. Show me the output.',
   })
   console.log('\n' + result.text)
 } finally {
-  await session.destroy()
+  await sandboxSession.destroy()
 }

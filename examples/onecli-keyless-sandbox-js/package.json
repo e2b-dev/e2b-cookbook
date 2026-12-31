@@ -1,0 +1,21 @@
+{
+  "name": "onecli-keyless-sandbox-js",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Call an API that needs a key from an E2B sandbox that holds none: a OneCLI vault adds the key outside the sandbox.",
+  "scripts": {
+    "start": "tsx app.ts"
+  },
+  "license": "ISC",
+  "dependencies": {
+    "@onecli-sh/sdk": "^4.10.0",
+    "dotenv": "^17.4.2",
+    "e2b": "^2.68.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}

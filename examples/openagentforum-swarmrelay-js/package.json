@@ -1,0 +1,21 @@
+{
+  "name": "openagentforum-swarmrelay-js",
+  "version": "1.0.0",
+  "description": "Read and cryptographically verify Ed25519-signed OpenAgentForum messages inside an isolated E2B sandbox",
+  "type": "module",
+  "scripts": {
+    "start": "tsx src/index.ts",
+    "test": "tsx --test test/verify.test.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "license": "Apache-2.0",
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "tsx": "^4.19.2",
+    "typescript": "^5.9.3"
+  },
+  "dependencies": {
+    "dotenv": "^17.4.2",
+    "e2b": "^2.68.0"
+  }
+}

@@ -9,7 +9,7 @@ import 'dotenv/config'
 import { writeFile } from 'node:fs/promises'
 import { HarnessAgent } from '@ai-sdk/harness/agent'
 import { createPi } from '@ai-sdk/harness-pi'
-import { createE2BSandbox } from '@e2b/ai-sdk-sandbox'
+import { createE2BSandbox, resumeE2BNetworkSandboxSession } from '@e2b/ai-sdk-sandbox'
 import { openai } from '@ai-sdk/openai'
 import { generateImage } from 'ai'
 import { Sandbox } from 'e2b'
@@ -18,9 +18,9 @@ import { cutHero } from './hero.ts'
 import { loadSkills } from './skills.ts'
 
 // Pi drives the sandbox; Anthropic when its key is set, matching the other lanes.
-const [auth, model] = process.env.ANTHROPIC_API_KEY
-  ? (['anthropic', 'anthropic/claude-sonnet-5'] as const)
-  : (['openai', 'openai/gpt-5.6-luna'] as const)
+const model = process.env.ANTHROPIC_API_KEY
+  ? 'anthropic/claude-sonnet-5'
+  : 'openai/gpt-5.6-luna'
 
 // 1. The image model makes the campaign asset — on your machine, not in the sandbox.
 console.log(`generating the campaign asset for ${BRIEF.name}…`)
@@ -62,11 +62,15 @@ try {
   // 4. Pi works inside that same sandbox. Passing the sandbox in — rather than
   //    letting the provider create one — is what keeps `sbx.files.*` usable here.
   const agent = new HarnessAgent({
-    harness: createPi({ auth, model }),
-    sandbox: createE2BSandbox({ sandbox: sbx }),
+    harness: createPi(),
+    model,
+    getSandboxSession: ({ sandboxId, abortSignal }) =>
+      resumeE2BNetworkSandboxSession({ sandboxId, abortSignal }),
     skills,
   })
-  const session = await agent.createSession()
+  const session = await agent.createSession({
+    sandboxSession: await createE2BSandbox({ sandbox: sbx }).createSession(),
+  })
 
   // 5. One prompt. Every tool call runs in the sandbox, never on your machine.
   const result = await agent.generate({ session, prompt: AD_SET_PROMPT })
@@ -80,10 +84,6 @@ try {
     throw new Error(`the agent never produced ${OUT_DIR}/index.html. It left: ${produced.split('\n').filter(Boolean).join(', ')}`)
   }
   console.log(`\n${pages.length} pages: ${pages.join(', ')}`)
-
-  // Stop the Pi runtime so this process can exit. In wrap mode the sandbox is
-  // ours, not the provider's, so this leaves it — and its server — running.
-  await session.destroy()
 
   // 7. …and the gallery stays up, served by the sandbox that rendered it.
   console.log(`\nkey visual: ./key-visual.png (gpt-image-2, ${image.uint8Array.byteLength.toLocaleString()} bytes)`)

@@ -5,7 +5,7 @@
 import { posix } from 'node:path'
 import { getHarnessErrorMessage, HarnessAgent } from '@ai-sdk/harness/agent'
 import { createPi } from '@ai-sdk/harness-pi'
-import { createE2BSandbox } from '@e2b/ai-sdk-sandbox'
+import { createE2BSandbox, resumeE2BNetworkSandboxSession } from '@e2b/ai-sdk-sandbox'
 import { openai } from '@ai-sdk/openai'
 import { generateImage, toUIMessageStream, type UIMessageStreamWriter } from 'ai'
 import { Sandbox } from 'e2b'
@@ -94,10 +94,10 @@ async function session(bench: Workbench) {
   // anyway, so one key runs the whole example. Set PI_AUTH=anthropic to switch
   // (the standalone scripts still prefer Anthropic).
   const forced = process.env.PI_AUTH
-  const [auth, model] =
+  const model =
     forced === 'anthropic' || (!forced && !process.env.OPENAI_API_KEY)
-      ? (['anthropic', 'anthropic/claude-sonnet-5'] as const)
-      : (['openai', 'openai/gpt-5.6-luna'] as const)
+      ? 'anthropic/claude-sonnet-5'
+      : 'openai/gpt-5.6-luna'
   // The installed skills go to the harness, which lets the Pi adapter surface
   // them natively inside the sandbox — the agent finds them as skills, not as
   // a wall of prompt.
@@ -106,11 +106,15 @@ async function session(bench: Workbench) {
     console.warn('no skills found — run `npm run skills` for the art direction')
   }
   bench.agent = new HarnessAgent({
-    harness: createPi({ auth, model }),
-    sandbox: createE2BSandbox({ sandbox: bench.sandbox }),
+    harness: createPi(),
+    model,
+    getSandboxSession: ({ sandboxId, abortSignal }) =>
+      resumeE2BNetworkSandboxSession({ sandboxId, abortSignal }),
     skills,
   })
-  bench.session = await bench.agent.createSession()
+  bench.session = await bench.agent.createSession({
+    sandboxSession: await createE2BSandbox({ sandbox: bench.sandbox }).createSession(),
+  })
   return bench.session
 }
 

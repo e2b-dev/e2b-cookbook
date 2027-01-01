@@ -1,0 +1,20 @@
+{
+  "name": "email-receipt-js",
+  "version": "1.0.0",
+  "description": "Check agent identity provisioning and verification inside E2B",
+  "scripts": {
+    "start": "tsx index.ts"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "@types/node": "^26.2.0",
+    "tsx": "^4.7.3",
+    "typescript": "^7.0.2"
+  },
+  "dependencies": {
+    "@e2b/code-interpreter": "^2.7.0",
+    "dotenv": "^17.4.2"
+  }
+}
